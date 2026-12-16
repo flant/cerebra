@@ -38,8 +38,8 @@ Replace both hostnames and the credentials before installing.
 
 - Replace `changeme-signing-key` with the output of `openssl rand -base64 32`.
   Keep the same key across replicas and upgrades.
-- Run `htpasswd -nBC 12 operator` and copy the hash after `operator:`,
-  including the leading dollar sign, into `passwordHash`.
+- Run `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password` (or
+  `cerebra hash-password`) and paste the generated bcrypt hash into `passwordHash`.
 - Set the backend username and password under `auth.hostCredentials.search`.
   Omit `hostCredentials` if the backend accepts anonymous requests.
 
