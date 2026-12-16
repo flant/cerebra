@@ -1,0 +1,144 @@
+<h1 align="center">
+  <img src="web/frontend/public/favicon.svg" width="48" height="48" alt=""><br>
+  Cerebra
+</h1>
+
+<p align="center">
+  Веб-консоль для кластеров Elasticsearch и OpenSearch в одном бинарном файле.
+</p>
+
+<p align="center">
+  <a href="https://github.com/flant/cerebra/releases/latest"><img src="https://img.shields.io/github/v/release/flant/cerebra?label=release" alt="Последний релиз"></a>
+  <a href="https://github.com/flant/cerebra/pkgs/container/cerebra"><img src="https://img.shields.io/badge/container-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Образ контейнера"></a>
+  <a href=".helm/README.md"><img src="https://img.shields.io/badge/helm-OCI%20chart-0F1689?logo=helm&logoColor=white" alt="Helm-чарт"></a>
+  <img src="https://img.shields.io/badge/OpenSearch-2%20%7C%203-005EB8" alt="OpenSearch 2 и 3">
+  <img src="https://img.shields.io/badge/Elasticsearch-8%20%7C%209-005571" alt="Elasticsearch 8 и 9">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/flant/cerebra" alt="Лицензия Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <strong>Русский</strong> ·
+  <a href="README.zh-CN.md">中文</a>
+</p>
+
+Cerebra показывает размещение шардов и нагрузку узлов, симулирует изменения шаблонов индексов и восстанавливает отдельные индексы из снапшотов. Вся консоль собрана в один статический Go-бинарник с встроенным UI и ролевым доступом на каждый кластер.
+
+![Размещение шардов, нагрузка шести узлов и просмотр первичного шарда в матрице](docs/assets/shards.gif)
+
+## Быстрый старт
+
+Подключаем Cerebra к работающему кластеру Elasticsearch или OpenSearch за минуту.
+
+### 1. Запуск в Docker
+
+Готовим минимальный `config.yaml` с адресом кластера:
+
+```yaml
+hosts:
+  - name: my-cluster
+    url: https://search.example.com:9200
+    # skipTlsVerify: true  # только для самоподписанных сертификатов на тесте
+    roleMapping:
+      basicUsers:
+        admin: admin
+auth:
+  session:
+    cookieSecure: false # только для локального HTTP; за HTTPS оставляем true
+```
+
+Генерируем ключ подписи сессий, bcrypt-хэш для учётной записи `admin` и запускаем контейнер:
+
+```sh
+export CEREBRA_AUTH_SESSION_SECRET=$(openssl rand -base64 32)
+export CEREBRA_AUTH_BASIC_USERS=$(printf '[{"username":"admin","passwordHash":"%s"}]' \
+  "$(htpasswd -nBC 12 admin | cut -d: -f2)")
+
+docker run --rm -p 127.0.0.1:5173:5173 \
+  -v "$PWD/config.yaml:/etc/cerebra/config.yaml:ro" \
+  -e CEREBRA_AUTH_SESSION_SECRET \
+  -e CEREBRA_AUTH_BASIC_USERS \
+  -e CEREBRA_HOST_0_AUTH_USER=elastic \
+  -e CEREBRA_HOST_0_AUTH_PASS='your-cluster-password' \
+  ghcr.io/flant/cerebra:latest
+```
+
+Если кластер отвечает без авторизации, переменные `CEREBRA_HOST_0_AUTH_USER` и `CEREBRA_HOST_0_AUTH_PASS` не передаём. После старта открываем [http://127.0.0.1:5173](http://127.0.0.1:5173) и входим под `admin`.
+
+### 2. Выкат в Kubernetes через Helm
+
+Готовим приватный `values.yaml` по [примеру из документации чарта](.helm/README.md#install) и ставим OCI-чарт:
+
+```sh
+helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
+  --namespace cerebra --create-namespace \
+  -f values.yaml --wait
+```
+
+### 3. Готовый бинарник (Linux и macOS)
+
+Забираем архив под `linux` или `darwin` (`amd64` / `arm64`) со страницы [GitHub Releases](https://github.com/flant/cerebra/releases/latest), распаковываем и запускаем с тем же `config.yaml` и переменными окружения:
+
+```sh
+tar -xzf cerebra-*-linux-amd64.tar.gz
+./cerebra -config config.yaml
+```
+
+> [!TIP]
+> **Нет кластера под рукой?** Клонируем репозиторий и запускаем `python3 docs/examples/start.py --seed`: скрипт поднимет одноразовый локальный узел OpenSearch с тестовыми индексами, шаблоном и снапшотом. Подробности в [инструкции по локальному демо](docs/quickstart.md).
+
+## Что умеет Cerebra
+
+- **Разбор размещения шардов** - переключение между таблицей и матрицей, причины нераспределённых шардов, перенос шардов и вывод узла из распределения перед обслуживанием ([руководство](docs/console.md#locate-a-shard)).
+- **Поиск нагруженных узлов** - сравнение диска, JVM heap, CPU и минутной нагрузки (load average) по всем узлам с настраиваемыми порогами предупреждений ([руководство](docs/console.md#investigate-a-busy-node)).
+- **Редактирование шаблонов индексов** - правка index templates и component templates через форму или JSON с предпросмотром итоговых настроек и маппингов до сохранения ([руководство](docs/console.md#preview-an-index-template)).
+- **Снапшоты и выборочное восстановление** - проверка покрытия бэкапами по репозиториям, восстановление отдельных индексов с префиксом и отслеживание прогресса ([руководство](docs/snapshots.md)).
+- **Разделение прав по кластерам** - вход по локальным учёткам, Dex, Keycloak или GitLab, встроенные и пользовательские роли отдельно для каждого кластера ([руководство](docs/permissions.md)).
+- **Эксплуатация в проде** - координация записей между репликами через lease, аудит-логи, метрики Prometheus на `/metrics` и готовый дашборд Grafana ([руководство](docs/deployment.md#monitoring)).
+
+<details>
+<summary>Предпросмотр шаблона индекса</summary>
+
+![Открытие шаблона logs, просмотр маппингов и симуляция итоговых настроек](docs/assets/templates.gif)
+
+</details>
+
+<details>
+<summary>Восстановление одного индекса под новым именем</summary>
+
+![Выбор одного индекса из снапшота, задание префикса и настройка реплик и алиасов](docs/assets/restore.gif)
+
+</details>
+
+## Совместимость
+
+| Поддерживаемые движки | Версии, проверенные [набором интеграционных тестов](scripts/test-compatibility.py) |
+| --- | --- |
+| OpenSearch 2 и 3 | 2.0.0, 2.16.0, 2.19.4, 3.0.0, 3.10.1 |
+| Elasticsearch 8 и 9 | 8.0.0, 8.19.0, 9.0.0, 9.1.0 |
+
+Прогнать проверки локально на временных кластерах можно по [инструкции в docs/development.md](docs/development.md#compatibility-tests).
+
+## Подробная документация
+
+Основные руководства в каталоге `docs/` написаны на английском языке.
+
+| Документ | Содержание |
+| --- | --- |
+| [Работа в консоли](docs/console.md) | Просмотр шардов, диагностика узлов, операции с индексами, предпросмотр шаблонов |
+| [Снапшоты и восстановление](docs/snapshots.md) | Покрытие бэкапами, восстановление с префиксом, отслеживание прогресса |
+| [Конфигурация](docs/configuration.md) | Все поля YAML, пороги метрик, переменные окружения |
+| [Аутентификация и RBAC](docs/permissions.md) | Локальные пользователи, Dex, Keycloak, GitLab OIDC, роли и права бэкенд-учётки |
+| [Выкат и мониторинг](docs/deployment.md) | Контейнер, Helm, масштабирование реплик, метрики Prometheus, дашборд Grafana |
+| [Helm-чарт](.helm/README.md) | Параметры `values.yaml`, Ingress, TLS, DexClient, VPA, PodMonitor |
+| [Архитектура](docs/architecture.md) | Проксирование запросов, кеш снапшотов, координация записи, аудит |
+| [Локальное демо](docs/quickstart.md) | Одноразовый узел OpenSearch в Docker Compose с тестовыми данными |
+| [Разработка](docs/development.md) | Сборка из исходников, наборы тестов, матрица совместимости |
+| [Участие в разработке](CONTRIBUTING.md) | Заголовки PR, скоупы релизов, правила для чарта |
+
+## Безопасность и лицензия
+
+Об уязвимостях сообщаем приватно по инструкции в [SECURITY.md](SECURITY.md).
+
+Cerebra распространяется под лицензией [Apache License 2.0](LICENSE).
+Лицензии зависимостей Go и npm, а также встроенных шрифтов Inter и IBM Plex Mono перечислены в [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
