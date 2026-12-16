@@ -94,6 +94,7 @@ jobs:
           subject-name: ${{ env.IMAGE_REPO }}
           subject-digest: ${{ env.IMAGE_DIGEST }}
           push-to-registry: true
+          create-storage-record: false
       - name: Create the application release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

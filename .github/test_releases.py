@@ -6,6 +6,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+import changes
 import previous_release
 import release_scope as labels
 
@@ -111,6 +112,36 @@ class ReleaseScope(unittest.TestCase):
         self.assertEqual(chart, app.replace(labels.CHART, labels.APP))
         self.assertNotIn(labels.BOTH, app)
         self.assertNotIn("categories:", app)
+
+
+class ChangeSelection(unittest.TestCase):
+    def test_non_ci_github_files_do_not_trigger_full_suite(self):
+        for path in [
+            ".github/dependabot.yml",
+            ".github/ISSUE_TEMPLATE/bug_report.yml",
+            ".github/PULL_REQUEST_TEMPLATE.md",
+            ".github/workflows/release.yml",
+            "README.md",
+        ]:
+            with self.subTest(path=path):
+                self.assertEqual(changes.checks([path], run_all=False), {
+                    "backend": False, "notices": False, "ui": False, "chart": False, "spec": False,
+                })
+
+    def test_ci_control_files_and_run_all_enable_every_suite(self):
+        all_on = {"backend": True, "notices": True, "ui": True, "chart": True, "spec": True}
+        self.assertEqual(changes.checks([], run_all=True), all_on)
+        for path in [".github/workflows/ci.yml", ".github/changes.py"]:
+            with self.subTest(path=path):
+                self.assertEqual(changes.checks([path], run_all=False), all_on)
+
+    def test_targeted_suites(self):
+        self.assertEqual(changes.checks(["cmd/cerebra/main.go"], run_all=False), {
+            "backend": True, "notices": True, "ui": False, "chart": False, "spec": False,
+        })
+        self.assertEqual(changes.checks([".helm/Chart.yaml"], run_all=False), {
+            "backend": False, "notices": False, "ui": False, "chart": True, "spec": False,
+        })
 
 
 if __name__ == "__main__":

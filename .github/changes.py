@@ -4,9 +4,12 @@ import subprocess
 from fnmatch import fnmatch
 
 
+CI_CONTROL_FILES = {".github/workflows/ci.yml", ".github/changes.py"}
+
+
 def checks(files, run_all):
     files = [path for path in files if os.path.basename(path) != "AGENTS.md"]
-    run_all = run_all or any(path.startswith(".github/") for path in files)
+    run_all = run_all or any(path in CI_CONTROL_FILES for path in files)
 
     def touched(*patterns):
         return run_all or any(fnmatch(path, pattern) for path in files for pattern in patterns)

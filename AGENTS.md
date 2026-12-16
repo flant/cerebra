@@ -75,8 +75,8 @@ changes consult the browser check guide before modifying test hooks.
 ## GitHub Actions
 
 - GitHub Actions selects checks for open pull requests from their complete
-  diff in `.github/changes.py`. A manual run of `.github/workflows/ci.yml`
-  or a change under `.github/` runs every suite.
+  diff in `.github/changes.py`. A manual run, a release tag, or a change to
+  `.github/workflows/ci.yml` or `.github/changes.py` runs every suite.
 - `go-test` runs `make go-vet go-test integration-tools` and uploads the
   shared binaries once. The `cluster-test` job uses the same scripts as
   the local target. Each `compatibility-test` job runs one matrix entry.
