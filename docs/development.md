@@ -74,6 +74,8 @@ Run `python3 -B .github/test_releases.py` to check version selection, PR scopes 
 
 In GitHub Actions, [the change selector](../.github/changes.py) reads `BASE_SHA` to choose suites for a pull request. Manual runs select all suites. When `CI` is set, the [browser configuration](../web/frontend/e2e/playwright.config.ts) retries failures once.
 
+The [UI checks](../.github/workflows/ci.yml) run in parallel on a shared build. `ui-render-small`, `ui-render-medium` and `ui-render-large` check layouts for the S, M and L fixtures respectively. `ui-functional` runs the remaining Playwright tests, E2E type checks, lint and contrast checks. Each job uploads its own report for 14 days.
+
 The Docker test and vet stages use [an overlay](../scripts/go-checks.json) so they can run without a built UI. Integration tests use the real bundle. Run `python3 tests/test_specs.py` to check references after renaming tests. Keep chart defaults and descriptions together in [values.yaml](../.helm/values.yaml). Edit the [chart README](../.helm/README.md) directly when the installation steps change.
 
 For a quick [browser check](../web/frontend/e2e/AGENTS.md), render the Overview table with the small fixture at 1440 × 900 in dark mode.

@@ -37,12 +37,15 @@ fatal, including text truncation that CI records for review.
 - Inside the Playwright image or CI, run `cd web/frontend && npm ci`,
   then `npm run e2e:render` and `npm run e2e:contrast`. No nested Docker
   is required. Run `npm run e2e:typecheck` to type-check `e2e/`.
-- `ui-checks` runs in `mcr.microsoft.com/playwright:v1.66.0-noble`.
-  It lints, checks E2E types and reuses the UI built and type-checked by
-  `go-test` when available. Otherwise it runs `npm run build` itself.
-  Two workers run the default S, M and L matrix and interaction tests.
-  Strict checks and contrast are required. The report and Playwright failure context are
-  retained for two weeks. Keep the image aligned with the lockfile.
+- The `ui-checks` matrix uses two workers per job in
+  `mcr.microsoft.com/playwright:v1.66.0-noble`. Keep the image aligned with the lockfile.
+  All jobs reuse `frontend-dist` from `go-test`. If Go checks fail or are skipped,
+  `frontend-build` runs `make build-frontend` once and shares `frontend-dist-fallback`.
+- `ui-render-small`, `ui-render-medium` and `ui-render-large` run only `render.spec.ts`
+  with `E2E_SCENARIOS` set to S, M and L respectively. `ui-functional` runs every
+  other Playwright test, E2E type checks, lint and contrast. Keep strict checks
+  enabled in all four jobs. Each uploads a separate `ui-report-<suite>` artifact
+  with its report and Playwright failure context for two weeks.
 - The ignored `e2e/out/` directory holds `<scenario>/<state>/<viewport>-<theme>.png`,
   `report.json`, `summary.md` and `contrast.json`. Reruns clear the output.
   Set `E2E_KEEP=1` to preserve PNGs when rerunning a subset.

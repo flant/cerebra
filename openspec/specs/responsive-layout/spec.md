@@ -108,7 +108,7 @@ Verification: `e2e/states/overview.ts` checks visible node columns and `overview
 ### Requirement: Render checks run in CI
 The project SHALL render every page and key state against mocked API fixtures across the viewport matrix on pull requests affecting the frontend or CI configuration, fail the pipeline on layout-invariant violations and keep the renders as artifacts for review.
 
-Verification: The `ui-checks` job in `.github/workflows/ci.yml` runs S, M and L on matching pull requests and manual runs. Its artifacts include screenshots and the report of strict and advisory checks.
+Verification: The `ui-checks` matrix in `.github/workflows/ci.yml` runs S, M and L in parallel on matching pull requests and manual runs. Each render job uploads screenshots and a report of strict and advisory checks.
 
 #### Scenario: A change makes a dialog overflow
 - **WHEN** a commit makes the restore dialog extend past a 390px screen

@@ -98,7 +98,7 @@ Verification: `tooltip-clipped` DOM check in CI on the first and last rows and c
 ### Requirement: Both themes meet contrast minimums
 The system SHALL keep body and secondary text at a contrast ratio of at least 4.5:1, and borders of controls, chips and status colours at least 3:1, against their background in both the dark and the light theme.
 
-Verification: `e2e/contrast.ts` checks both palettes against page, card and table backgrounds, including status text on tinted cards. The `ui-checks` job runs it with `E2E_STRICT=1`.
+Verification: `e2e/contrast.ts` checks both palettes against page, card and table backgrounds, including status text on tinted cards. The `ui-functional` job runs it with `E2E_STRICT=1`.
 
 #### Scenario: Muted text in the light theme
 - **WHEN** a label uses the muted text colour on a card in the light theme

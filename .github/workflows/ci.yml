@@ -136,10 +136,41 @@ jobs:
           persist-credentials: false
       - run: make chart-test
 
-  ui-checks:
+  frontend-build:
     needs: [changes, go-test]
-    # UI-only PRs skip go-test. Still run UI checks if Go fails.
-    if: "!cancelled() && needs.changes.outputs.ui == 'true'"
+    # Build once for all four suites when go-test was skipped or failed.
+    if: "!cancelled() && needs.changes.outputs.ui == 'true' && needs.go-test.result != 'success'"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make build-frontend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-dist-fallback
+          path: web/frontend/dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  ui-checks:
+    name: ui-${{ matrix.suite }}
+    needs: [changes, go-test, frontend-build]
+    if: >-
+      !cancelled() && needs.changes.outputs.ui == 'true' &&
+      (needs.go-test.result == 'success' || needs.frontend-build.result == 'success')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: render-small
+            scenario: S
+          - suite: render-medium
+            scenario: M
+          - suite: render-large
+            scenario: L
+          - suite: functional
+            scenario: ''
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     container:
@@ -161,24 +192,28 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci --no-audit --no-fund
-      - run: npm run e2e:typecheck
-      - run: npm run lint
-      - name: Use the UI embedded in the integration binary
-        if: needs.go-test.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: matrix.suite == 'functional'
+        run: npm run e2e:typecheck
+      - if: matrix.suite == 'functional'
+        run: npm run lint
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: frontend-dist
+          name: ${{ needs.go-test.result == 'success' && 'frontend-dist' || 'frontend-dist-fallback' }}
           path: web/frontend/dist
-      - name: Build UI when no shared build is available
-        if: needs.go-test.result != 'success'
-        run: npm run build
-      - run: npm run e2e:render
-      - if: ${{ !cancelled() }}
+      - name: Render layouts
+        if: matrix.scenario != ''
+        env:
+          E2E_SCENARIOS: ${{ matrix.scenario }}
+        run: npm run e2e:render -- '/render\.spec\.ts$'
+      - name: Run interactions and other non-render tests
+        if: matrix.suite == 'functional'
+        run: npm run e2e:render -- --grep-invert 'render\.spec\.ts'
+      - if: ${{ !cancelled() && matrix.suite == 'functional' }}
         run: npm run e2e:contrast
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: ui-report
+          name: ui-report-${{ matrix.suite }}
           include-hidden-files: true
           retention-days: 14
           path: |
