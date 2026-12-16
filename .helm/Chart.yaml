@@ -1,13 +1,35 @@
 apiVersion: v2
 name: cerebra
-description: Web administration for Elasticsearch and OpenSearch clusters
+description: Web console for operating Elasticsearch and OpenSearch clusters
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "0.1.0"
 home: https://github.com/flant/cerebra
+icon: https://raw.githubusercontent.com/flant/cerebra/main/web/frontend/public/favicon.svg
 sources:
   - https://github.com/flant/cerebra
+maintainers:
+  - name: Flant
+    url: https://flant.com
 keywords:
   - elasticsearch
   - opensearch
+  - web-ui
+  - admin
   - cerebra
+annotations:
+  org.opencontainers.image.source: https://github.com/flant/cerebra
+  artifacthub.io/category: monitoring-logging
+  artifacthub.io/license: Apache-2.0
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://github.com/flant/cerebra/tree/main/docs
+    - name: Support
+      url: https://github.com/flant/cerebra/discussions
+  artifacthub.io/screenshots: |
+    - title: Shard allocation and node load
+      url: https://raw.githubusercontent.com/flant/cerebra/main/docs/assets/shards.gif
+    - title: Index template preview
+      url: https://raw.githubusercontent.com/flant/cerebra/main/docs/assets/templates.gif
+    - title: Selective snapshot restore
+      url: https://raw.githubusercontent.com/flant/cerebra/main/docs/assets/restore.gif
