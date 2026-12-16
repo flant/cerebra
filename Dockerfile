@@ -96,7 +96,7 @@ COPY openspec/specs/ openspec/specs/
 COPY tests/*.py tests/
 RUN python3 tests/test_specs.py
 
-FROM --platform=$BUILDPLATFORM alpine/helm:3.22.2 AS chart-tools
+FROM --platform=$BUILDPLATFORM alpine/helm:4.3.3 AS chart-tools
 RUN apk add --no-cache python3 py3-yaml
 WORKDIR /src
 
