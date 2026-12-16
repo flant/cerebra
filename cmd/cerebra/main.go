@@ -26,9 +26,23 @@ import (
 var version = "dev"
 
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "version" {
-		fmt.Println(version)
-		return
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "version":
+			fmt.Println(version)
+			return
+		case "hash-password":
+			err := runHashPassword(
+				os.Args[2:], os.Stdin, os.Stdout, os.Stderr,
+				isTerminalFD(int(os.Stdin.Fd())),
+				func(prompt string) ([]byte, error) { return readPasswordTTY(os.Stdin, os.Stderr, prompt) },
+			)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
 	}
 
 	configPath := flag.String("config", "config.yaml", "path to the YAML config file")
