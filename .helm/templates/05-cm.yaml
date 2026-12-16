@@ -1,0 +1,83 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cerebra.name" . }}
+  labels: {{ include "cerebra.labels" . | nindent 4 }}
+data:
+  # Non-sensitive config.yaml. Secrets are injected as CEREBRA_* env vars
+  # from the Secret instead - see applyEnvOverrides in internal/config/config.go.
+  config.yaml: |
+    port: {{ .Values.service.port }}
+    healthPort: {{ .Values.healthPort }}
+    {{- if not (kindIs "bool" .Values.metrics.enabled) }}
+    {{- fail "metrics.enabled must be a boolean" }}
+    {{- end }}
+    metrics:
+      enabled: {{ .Values.metrics.enabled }}
+    hosts:
+      {{- range $i, $host := .Values.hosts }}
+      {{- if not (regexMatch `(?i)^https?://(\[[^/@?#[:space:]]+\]|[^/:@?#[:space:]]+)(:[0-9]+)?(/[^?#[:space:]]*)?$` ($host.url | default "")) }}
+      {{- fail (printf "hosts[%d].url must be an HTTP(S) URL without credentials, query or fragment" $i) }}
+      {{- end }}
+      - name: {{ .name | quote }}
+        url: {{ .url | quote }}
+        skipTlsVerify: {{ .skipTlsVerify | default false }}
+        {{- if ne .roleMapping nil }}
+        roleMapping:{{ toYaml .roleMapping | nindent 10 }}
+        {{- end }}
+        {{- with .responseLimits }}
+        responseLimits:{{ toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .caCertFile }}
+        {{- /* The file itself comes from extraVolumes/extraVolumeMounts in values.yaml, not from this chart. */}}
+        caCertFile: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+    heapWarnPercent: {{ .Values.thresholds.heapWarnPercent }}
+    heapDangerPercent: {{ .Values.thresholds.heapDangerPercent }}
+    cpuWarnPercent: {{ .Values.thresholds.cpuWarnPercent }}
+    cpuDangerPercent: {{ .Values.thresholds.cpuDangerPercent }}
+    loadWarnPercent: {{ .Values.thresholds.loadWarnPercent }}
+    loadDangerPercent: {{ .Values.thresholds.loadDangerPercent }}
+    snapshotCache:
+      enabled: {{ .Values.snapshotCache.enabled }}
+      refreshIntervalMinutes: {{ .Values.snapshotCache.refreshIntervalMinutes }}
+      restoreProgressLimit: {{ .Values.snapshotCache.restoreProgressLimit }}
+    {{- if .Values.auth.mode }}
+    {{- fail "auth.mode was removed; configure auth.dex/keycloak/gitlab/basicUsers and per-host hosts[].roleMapping instead" }}
+    {{- end }}
+    {{- if .Values.auth.roles }}
+    {{- fail "auth.roles was renamed to auth.customRoles" }}
+    {{- end }}
+    {{- if and .Values.auth.dex .Values.auth.dex.groupRoles }}
+    {{- fail "auth.dex.groupRoles was moved to hosts[].roleMapping.dexGroups" }}
+    {{- end }}
+    {{- range $i, $u := .Values.auth.basicUsers }}
+    {{- if hasKey $u "role" }}
+    {{- fail (printf "auth.basicUsers[%d].role was moved to hosts[].roleMapping.basicUsers" $i) }}
+    {{- end }}
+    {{- end }}
+    auth:
+      {{- /* basicUsers itself comes only from the Secret's CEREBRA_AUTH_BASIC_USERS, which replaces it at startup - see 01-secret.yaml. */}}
+      {{- range $provider := list "dex" "keycloak" "gitlab" }}
+      {{- with (get $.Values.auth $provider) }}
+      {{ $provider }}:
+        issuer: {{ required (printf "auth.%s.issuer is required" $provider) .issuer | quote }}
+        redirectUrl: {{ include "cerebra.oidcRedirectUrl" (dict "host" $.Values.ingress.host "provider" $provider) | quote }}
+        {{- with .scopes }}
+        scopes:{{ toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .discoveryHost }}
+        discoveryHost: {{ . | quote }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
+      session:
+        ttlMinutes: {{ .Values.auth.session.ttlMinutes }}
+        maxLifetimeMinutes: {{ .Values.auth.session.maxLifetimeMinutes }}
+        cookieSecure: {{ .Values.auth.session.cookieSecure }}
+      {{- with .Values.auth.customRoles }}
+      customRoles:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

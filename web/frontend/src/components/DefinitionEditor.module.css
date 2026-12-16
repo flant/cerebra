@@ -1,0 +1,96 @@
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.toolbar,
+.actions,
+.switcher {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.toolbar {
+  justify-content: space-between;
+  /* Match the form buttons. JSON uses the whole width, including the × column. */
+  margin-right: var(--remove-space, calc(28px + var(--space-2)));
+}
+
+.switcher {
+  background: var(--color-bg-sunken);
+  padding: 3px;
+  gap: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.toolbar button {
+  background: transparent;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  padding: 6px var(--space-3);
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.switcher button[aria-pressed="false"] {
+  border-color: transparent;
+  color: var(--color-text-muted);
+}
+
+.switcher button[aria-pressed="true"],
+.toolbar button:enabled:hover {
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+}
+
+.toolbar button:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
+}
+
+.json {
+  /* Leave room for the dialog header, file controls and footer. */
+  height: clamp(200px, 100dvh - 300px, 900px);
+  overflow-wrap: anywhere;
+  resize: vertical;
+  tab-size: 2;
+}
+
+/* The wide popup supplies the available height, including space for a
+   name field, validation errors or a preview below the editor. */
+@media (min-width: 2200px) {
+  .editor {
+    display: flex;
+    flex-direction: column;
+    /* A global reduced-motion duration would otherwise animate flex-grow for one frame. */
+    transition-property: none;
+  }
+
+  .editor:has(> .json) {
+    flex: 1 0 auto;
+  }
+
+  .json {
+    height: 200px;
+    flex: 1 0 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .toolbar button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    margin-right: 0;
+  }
+}

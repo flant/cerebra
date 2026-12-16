@@ -1,0 +1,22 @@
+.pageButton {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: var(--text-base);
+  line-height: 1;
+}
+
+.pageButton:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.pageButton:disabled {
+  cursor: default;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}

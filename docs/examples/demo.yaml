@@ -1,0 +1,9 @@
+hosts:
+  - name: demo
+    url: http://search:9200
+    roleMapping:
+      basicUsers:
+        operator: viewer
+auth:
+  session:
+    cookieSecure: false

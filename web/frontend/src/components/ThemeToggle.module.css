@@ -1,0 +1,27 @@
+.button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  /* Literal, not --text-base: that token grew with the rest of the UI, but
+     this sits in the topbar, already sized and verified. */
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.button:hover {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+.icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}

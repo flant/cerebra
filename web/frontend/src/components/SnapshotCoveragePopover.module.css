@@ -1,0 +1,67 @@
+.note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.warning {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-yellow);
+}
+
+/* One grid for the whole table, not one per row, so each column is as wide
+   as its own longest value — repository and snapshot names then fit whole,
+   without wrapping mid-word or being elided. Capped because the dialog sizes
+   itself to this table, and a long snapshot name would otherwise stretch it
+   to Modal's own much wider limit. */
+.table {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  max-width: min(760px, 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.row {
+  display: contents;
+}
+
+.row > * {
+  padding: 7px var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  border-top: 1px solid var(--color-border-subtle);
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.row > *:first-child {
+  border-left: none;
+}
+
+.headerRow > * {
+  border-top: none;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.repo {
+  color: var(--color-text-faint);
+}
+
+.name {
+  color: var(--color-text);
+}
+
+.time {
+  color: var(--color-text-faint);
+  font-family: inherit;
+}

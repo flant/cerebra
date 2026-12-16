@@ -1,0 +1,106 @@
+.picker {
+  position: relative;
+  min-width: 0;
+}
+
+/* Matches .settingKeyInput/.typeSelect in TemplateBodyEditor so the three
+   controls in a mapping row read as one row of fields. */
+.input {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 6px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+  min-width: 0;
+}
+
+.input:disabled {
+  color: var(--color-text-faint);
+}
+
+/* Sized to its longest type: pinned to both edges it scrolled sideways.
+   Anchored right so it grows into the dialog - this is the last column, and
+   growing the other way ran past the dialog's edge. */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  z-index: 10;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  max-height: 260px;
+  overflow-y: auto;
+  /* Reserves the scrollbar's gutter: under max-content it otherwise overlays
+     the text and the list grows a dead horizontal scrollbar. */
+  scrollbar-gutter: stable;
+  box-shadow: 0 8px 20px var(--color-shadow);
+  min-width: 100%;
+  width: max-content;
+  max-width: 260px;
+}
+
+.groupLabel {
+  padding: 6px var(--space-2) 2px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+.groupLabel:not(:first-child) {
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 6px var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Hover and keyboard share one highlight, so arrowing and pointing look the same. */
+.option[data-active="true"] {
+  background: var(--color-bg-sunken);
+}
+
+.check {
+  color: var(--color-accent);
+}
+
+.empty {
+  padding: 6px var(--space-2);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Phone class (below 768px, see styles/breakpoints.ts): the 40px touch target
+   the render checks hold every control to. */
+@media (max-width: 767px) {
+  .input {
+    min-height: 40px;
+  }
+
+  .option {
+    min-height: 40px;
+  }
+}

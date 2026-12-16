@@ -1,0 +1,52 @@
+{{- with .Values.ingress }}
+{{- if .host }}
+{{- $name := include "cerebra.name" $ }}
+{{- $host := .host | quote }}
+{{- $tlsSecret := printf "%s-tls" $name }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels: {{ include "cerebra.labels" $ | nindent 4 }}
+  {{- with .annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .className }}
+  ingressClassName: {{ . | quote }}
+  {{- end }}
+  tls:
+    - hosts:
+        - {{ $host }}
+      secretName: {{ $tlsSecret }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $name }}
+                port:
+                  name: http
+
+{{- if .clusterIssuer }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $name }}
+  labels: {{ include "cerebra.labels" $ | nindent 4 }}
+spec:
+  secretName: {{ $tlsSecret }}
+  dnsNames:
+    - {{ $host }}
+  issuerRef:
+    name: {{ .clusterIssuer | quote }}
+    kind: ClusterIssuer
+{{- end }}
+{{- end }}
+{{- end }}

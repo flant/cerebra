@@ -1,0 +1,199 @@
+/* The backdrop, dialog box, header and body chrome all come from the shared
+   Modal now; what's left here is this dialog's own content. */
+
+.section + .section {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.sectionLabel {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+.sectionHint {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 80px 150px;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 3px 0;
+}
+
+.rowKey {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.keyName {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+}
+
+.keyHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-faint);
+}
+
+.rowSource {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.input {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .input {
+    grid-column: 1 / -1;
+  }
+}
+
+.input:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.inputEdited {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.footerHint {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+  margin: var(--space-4) 0 0;
+}
+
+/* Fills Modal's footer slot edge to edge (see the [data-fills-footer] rule
+   in Modal.module.css), so the diff panel's own background reaches the
+   dialog's sides rather than sitting inside the footer's padding. */
+.footerInner {
+  width: 100%;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Capped so a long diff scrolls rather than pushing the buttons away. */
+.diffList {
+  padding: var(--space-3) var(--space-4);
+  max-height: 160px;
+  overflow: auto;
+  background: var(--color-bg-sunken);
+}
+
+.diffTitle {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.diffRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  padding: 1px 0;
+}
+
+.diffKey {
+  color: var(--color-text-muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diffOld {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}
+
+.diffArrow {
+  color: var(--color-text-faint);
+}
+
+.diffNew {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.saveOk {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-accent-strong);
+  margin-right: auto;
+}
+
+.saveError {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-red);
+  margin-right: auto;
+}
+
+.primaryButton {
+  composes: primaryButton from "../styles/snapshotActions.module.css";
+}
+
+.secondaryButton {
+  composes: secondaryButton from "../styles/snapshotActions.module.css";
+}
+
+@media (max-width: 767px) {
+  .input,
+  .primaryButton,
+  .secondaryButton {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,146 @@
+/* Viewport classes, mirrored from breakpoints.ts (CSS cannot import it, and
+ * custom properties do not work in a media query), so change both together:
+ *   phone    < 768px         (max-width: 767px)
+ *   tablet   768 - 1279px    (min-width: 768px) and (max-width: 1279px)
+ *   desktop  1280 - 2199px   (min-width: 1280px) and (max-width: 2199px)
+ *   wide     >= 2200px       (min-width: 2200px)
+ */
+
+:root {
+  color-scheme: dark;
+  --color-bg: #11161c;
+  --color-bg-raised: #171d25;
+  --color-bg-sunken: #0b0f14;
+  --color-border: #263040;
+  --color-border-subtle: #1c2430;
+  --color-border-interactive: #5a6a80;
+
+  --color-text: #dde3ea;
+  --color-text-muted: #8795a7;
+  --color-text-faint: #7a8699;
+
+  /* Tooltips sit on top of cards, modals and buttons, which already use
+     the --color-bg-* ramp — so they get their own, deliberately opaque
+     surface rather than blending into whatever they cover. */
+  --color-tooltip-bg: #2b3542;
+  --color-tooltip-text: #eef2f6;
+  --color-tooltip-border: #3d4a5c;
+
+  --color-shadow: rgba(0, 0, 0, 0.3);
+
+  --color-accent: #4fc3d9;
+  --color-accent-strong: #7bd5e6;
+  --color-accent-bg: rgba(79, 195, 217, 0.14);
+
+  --color-green: #4caf7d;
+  --color-green-bg: rgba(76, 175, 125, 0.12);
+  --color-yellow: #d9a441;
+  --color-yellow-bg: rgba(217, 164, 65, 0.12);
+  --color-red: #d96a6a;
+  --color-red-bg: rgba(217, 106, 106, 0.08);
+
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* Line-height lands on a 4px multiple. xs–md up one step; lg/xl untouched. */
+  --text-xs: 12px;
+  --leading-xs: 16px;
+  --text-sm: 13px;
+  --leading-sm: 20px;
+  --text-base: 15px;
+  --leading-base: 24px;
+  --text-md: 18px;
+  --leading-md: 24px;
+  --text-lg: 18px;
+  --leading-lg: 24px;
+  --text-xl: 24px;
+  --leading-xl: 32px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+
+  --tracking-caps: 0.04em;
+  --tracking-tight: -0.01em;
+  --tracking-none: 0;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Table pages (Nodes, Snapshots) share one cap; the Overview stays full
+     width because its node columns use every pixel. */
+  --page-max-width: 1700px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --color-bg: #eceef1;
+    --color-bg-raised: #ffffff;
+    --color-bg-sunken: #e3e6ea;
+    --color-border: #c3c9d1;
+    --color-border-subtle: #d5d9df;
+    --color-border-interactive: #6b7480;
+
+    --color-text: #1f2630;
+    --color-text-muted: #525c6a;
+    --color-text-faint: #4a5360;
+
+    /* Dark on light, the usual treatment for a transient overlay. */
+    --color-tooltip-bg: #2f3845;
+    --color-tooltip-text: #f2f4f7;
+    --color-tooltip-border: #2f3845;
+
+    --color-shadow: rgba(0, 0, 0, 0.12);
+
+    --color-accent: #0a6072;
+    --color-accent-strong: #075a6b;
+    --color-accent-bg: rgba(10, 96, 114, 0.10);
+
+    --color-green: #1f6b45;
+    --color-green-bg: rgba(31, 107, 69, 0.06);
+    --color-yellow: #9a5200;
+    --color-yellow-bg: rgba(154, 82, 0, 0.10);
+    --color-red: #a32d2d;
+    --color-red-bg: rgba(163, 45, 45, 0.06);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #eceef1;
+  --color-bg-raised: #ffffff;
+  --color-bg-sunken: #e3e6ea;
+  --color-border: #c3c9d1;
+  --color-border-subtle: #d5d9df;
+  --color-border-interactive: #6b7480;
+
+  --color-text: #1f2630;
+  --color-text-muted: #525c6a;
+  --color-text-faint: #4a5360;
+
+  --color-tooltip-bg: #2f3845;
+  --color-tooltip-text: #f2f4f7;
+  --color-tooltip-border: #2f3845;
+
+  --color-shadow: rgba(0, 0, 0, 0.12);
+
+  --color-accent: #0a6072;
+  --color-accent-strong: #075a6b;
+  --color-accent-bg: rgba(10, 96, 114, 0.10);
+
+  --color-green: #1f6b45;
+  --color-green-bg: rgba(31, 107, 69, 0.06);
+  --color-yellow: #9a5200;
+  --color-yellow-bg: rgba(154, 82, 0, 0.10);
+  --color-red: #a32d2d;
+  --color-red-bg: rgba(163, 45, 45, 0.06);
+}

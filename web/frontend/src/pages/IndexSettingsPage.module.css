@@ -1,0 +1,178 @@
+.indexName {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.filterRow {
+  margin-bottom: var(--space-4);
+}
+
+.filterInput {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  width: 280px;
+  font-family: inherit;
+}
+
+.noResults {
+  color: var(--color-text-faint);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  padding: var(--space-3) var(--space-4);
+}
+
+.loading,
+.error {
+  color: var(--color-text-faint);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.error {
+  color: var(--color-red);
+}
+
+.table {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.group {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.group:last-child {
+  border-bottom: none;
+}
+
+.groupHeader {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+/* The key column takes what's left: ~560px at the dialog's 860px, clearing
+   95% of real setting keys without wrapping (measured on a live cluster:
+   median 41 characters, p95 63). The value column is fixed so the inputs
+   line up down the page. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.group .row:first-of-type {
+  border-top: none;
+}
+
+.keyStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.keyHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-faint);
+}
+
+.key {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.keyChanged {
+  color: var(--color-accent-strong);
+}
+
+/* Kept on one line so long dotted keys never split the tag mid-word. */
+.scopeTag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  white-space: nowrap;
+  word-break: normal;
+  vertical-align: 1px;
+}
+
+.valueInput {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 6px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+}
+
+/* Holds the enum <select> plus its "Other…" free-text input, stacked rather
+   than widening the row: the value column is a fixed 240px, too narrow for
+   both side by side. */
+.valueStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.valueInputChanged {
+  border-color: var(--color-accent);
+}
+
+.readOnlyValue {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+  padding: 6px var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .filterInput {
+    width: 100%;
+  }
+}
+
+/* Phones: touch-sized inputs and the "show defaults" toggle. */
+@media (max-width: 767px) {
+  .filterInput,
+  .valueInput {
+    min-height: 40px;
+  }
+}

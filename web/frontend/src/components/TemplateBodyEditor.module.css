@@ -1,0 +1,219 @@
+.section {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-4);
+}
+
+/* padding-right matches a row's trailing remove-button column, so "+ Add
+   setting"/"+ Add field" ends flush with the value/type input above it. */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  padding-right: calc(28px + var(--space-2));
+}
+
+/* Each section releases its toolbar at the next section. Cover the entire
+   row, including the remove column, as fields scroll underneath. */
+.stickyHeader {
+  position: sticky;
+  /* The modal scrollport starts one body padding above the content. */
+  top: calc(-1 * var(--space-4));
+  z-index: 2;
+  background: var(--color-bg-raised);
+  padding-block: var(--space-2);
+  margin-block: calc(-1 * var(--space-2)) 0;
+  box-shadow: 0 1px var(--color-border-subtle);
+}
+
+.settingsTable :is(input, button, select) {
+  scroll-margin-top: 64px;
+}
+
+.sectionTitle {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.sectionEmpty {
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.addButton {
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-accent);
+  border-radius: var(--radius-sm);
+  padding: 4px var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.addButton:hover {
+  background: var(--color-bg-sunken);
+}
+
+.settingsTable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settingRow,
+.mappingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 28px;
+  gap: var(--space-2);
+  /* start, not center: a key cell can carry a hint line under its input, and
+     centering would then misalign the two inputs. */
+  align-items: start;
+}
+
+/* 158px is the longest type ("search_as_you_type") with its padding; 28px is
+   the × alone, widened below for the rows that also show "+". */
+.mappingRow {
+  grid-template-columns: minmax(0, 1fr) 158px 28px;
+}
+
+/* The "+" takes its width from the type column; off 1fr it shortened the path
+   input instead and dragged the type box out of line. */
+.mappingRow:has(.addChildButton) {
+  grid-template-columns: minmax(0, 1fr) 134px 52px;
+}
+
+/* Indents inside the first column; as row padding it shifted the other two. */
+.mappingRow > .settingKeyInput {
+  margin-left: var(--indent, 0);
+  width: calc(100% - var(--indent, 0px));
+}
+
+/* Same pattern for a setting value with a closed enum: "Other…" adds the
+   free-text input next to its select. */
+.settingRow:has(input[aria-label="Custom setting value"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 28px;
+}
+
+.settingKeyStack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settingHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-faint);
+  overflow-wrap: anywhere;
+}
+
+.settingKind {
+  font-style: italic;
+}
+
+.settingKeyInput,
+.settingValueInput {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 6px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+}
+
+/* width: 100%, not the grid item's default stretch: a flex item sizes to its
+   own content, which left a lone × mid-column instead of at its right edge. */
+.rowButtons {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.removeRowButton {
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.removeRowButton:hover {
+  color: var(--color-red);
+}
+
+.addChildButton {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.addChildButton:hover {
+  color: var(--color-accent-strong);
+}
+
+@media (min-width: 641px) and (max-width: 767px) {
+  .settingRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+
+  .settingRow:has(input[aria-label="Custom setting value"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 40px;
+  }
+
+  .mappingRow {
+    grid-template-columns: minmax(0, 1fr) 158px 40px;
+  }
+
+  .mappingRow:has(.addChildButton) {
+    grid-template-columns: minmax(0, 1fr) 134px 80px;
+  }
+
+  .sectionHeader {
+    padding-right: calc(40px + var(--space-2));
+  }
+}
+
+@media (max-width: 640px) {
+  .settingRow,
+  .mappingRow,
+  .settingRow:has(input[aria-label="Custom setting value"]),
+  .mappingRow:has(.addChildButton) {
+    grid-template-columns: 1fr;
+  }
+
+  /* One column above, so the add buttons go back to the section's edge. */
+  .sectionHeader {
+    padding-right: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .settingKeyInput,
+  .settingValueInput,
+  .addButton {
+    min-height: 40px;
+  }
+
+  .removeRowButton,
+  .addChildButton {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

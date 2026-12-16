@@ -1,0 +1,4 @@
+secret-values*.yaml
+*.tgz
+.DS_Store
+AGENTS.md

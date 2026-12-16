@@ -1,0 +1,5 @@
+{
+  "Replace": {
+    "web/frontend/dist/index.html": "web/frontend/index.html"
+  }
+}

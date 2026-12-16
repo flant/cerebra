@@ -1,0 +1,186 @@
+name: Pull request checks
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      ui: ${{ steps.filter.outputs.ui }}
+      chart: ${{ steps.filter.outputs.chart }}
+      spec: ${{ steps.filter.outputs.spec }}
+      notices: ${{ steps.filter.outputs.notices }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test release selection and PR classification
+        run: python3 -B .github/test_releases.py
+      - id: filter
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/changes.py >> "$GITHUB_OUTPUT"
+
+  notices-check:
+    needs: changes
+    if: needs.changes.outputs.notices == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make notices-check
+
+  go-test:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    outputs:
+      targets: ${{ steps.matrix.outputs.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Go checks and compile shared integration binaries
+        run: make go-vet go-test integration-tools
+      - name: Share the embedded UI with Playwright and release builds
+        if: needs.changes.outputs.ui == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-dist
+          path: out/frontend/
+          if-no-files-found: error
+          retention-days: 1
+      - id: matrix
+        run: |
+          targets=$(python3 scripts/test-compatibility.py --list)
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: integration-tools
+          path: out/integration/
+          if-no-files-found: error
+          retention-days: 1
+
+  compatibility-test:
+    needs: go-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.go-test.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: integration-tools
+          path: out/integration
+      - env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          chmod +x out/integration/check out/integration/cerebra-integration
+          python3 scripts/test-compatibility.py --bin-dir out/integration "$TARGET"
+
+  cluster-test:
+    needs: go-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: integration-tools
+          path: out/integration
+      - name: Storage, leases, shard relocation and replica conflicts
+        run: |
+          if (( $(sysctl -n vm.max_map_count) < 262144 )); then
+            sudo sysctl -w vm.max_map_count=262144
+          fi
+          chmod +x out/integration/*.test out/integration/cerebra-integration
+          bash scripts/test-cluster.sh
+
+  spec-test:
+    needs: changes
+    if: needs.changes.outputs.spec == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tests/test_specs.py
+
+  chart-test:
+    needs: changes
+    if: needs.changes.outputs.chart == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make chart-test
+
+  ui-checks:
+    needs: [changes, go-test]
+    # UI-only PRs skip go-test. Still run UI checks if Go fails.
+    if: "!cancelled() && needs.changes.outputs.ui == 'true'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      options: --shm-size=2g
+    defaults:
+      run:
+        working-directory: web/frontend
+    env:
+      E2E_WORKERS: "2"
+      E2E_STRICT: "1"
+      E2E_SKIP_BUILD: "1"
+      E2E_STRICT_TYPES: >-
+        page-overflow-x, interactive-overlap, interactive-touching, covered,
+        touch-target, offscreen-floating, tooltip-clipped, truncated-identity,
+        nowrap-violated, error-state, assertion
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run e2e:typecheck
+      - run: npm run lint
+      - name: Use the UI embedded in the integration binary
+        if: needs.go-test.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend-dist
+          path: web/frontend/dist
+      - name: Build UI when no shared build is available
+        if: needs.go-test.result != 'success'
+        run: npm run build
+      - run: npm run e2e:render
+      - if: ${{ !cancelled() }}
+        run: npm run e2e:contrast
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ui-report
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            web/frontend/e2e/out/
+            web/frontend/e2e/.pw-artifacts/

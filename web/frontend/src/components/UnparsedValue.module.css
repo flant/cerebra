@@ -1,0 +1,6 @@
+.marker {
+  display: inline-block;
+  color: var(--color-yellow);
+  font-weight: 600;
+  cursor: help;
+}

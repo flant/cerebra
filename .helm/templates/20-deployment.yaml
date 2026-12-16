@@ -1,0 +1,110 @@
+{{- $name := include "cerebra.name" . -}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{ include "cerebra.labels" . | nindent 4 }}
+spec:
+  {{- if not (regexMatch "^(0|[1-9][0-9]*)$" (toString .Values.replicaCount)) }}
+  {{- fail "replicaCount must be a non-negative integer" }}
+  {{- end }}
+  replicas: {{ .Values.replicaCount }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{ include "cerebra.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "cerebra.labels" . | nindent 8 }}
+      annotations:
+        # Forces a rolling restart whenever the mounted ConfigMap or Secret
+        # changes - cerebra reads config.yaml and the CEREBRA_* env vars only
+        # at startup, so nothing else picks up a config/secret edit.
+        checksum/config: {{ include (print $.Template.BasePath "/05-cm.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/01-secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      affinity: {{ toYaml .Values.affinity | nindent 8 }}
+      nodeSelector: {{ toYaml .Values.nodeSelector | nindent 8 }}
+      tolerations: {{ toYaml .Values.tolerations | nindent 8 }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cerebra
+          image: {{ include "cerebra.image" . | quote }}
+          args: ["-config", "/etc/cerebra/config.yaml"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+            # Probes and metrics share an internal port outside the Service.
+            - name: health
+              containerPort: {{ .Values.healthPort }}
+          envFrom:
+            - secretRef:
+                name: {{ $name }}
+          {{- if include "cerebra.deployDexClient" . }}
+          {{- $dexSecret := include "cerebra.dexClientSecretName" . }}
+          env:
+            - name: CEREBRA_AUTH_DEX_CLIENT_ID
+              value: {{ printf "%s:%s" $dexSecret .Release.Namespace | quote }}
+            - name: CEREBRA_AUTH_DEX_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $dexSecret }}
+                  key: clientSecret
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 20
+            failureThreshold: 3
+          resources: {{ toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/cerebra
+              readOnly: true
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ $name }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{ include "cerebra.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector: {{ include "cerebra.labels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

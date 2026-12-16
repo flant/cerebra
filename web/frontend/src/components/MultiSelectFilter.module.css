@@ -1,0 +1,136 @@
+.container {
+  position: relative;
+  width: 158px;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.triggerPlaceholder {
+  color: var(--color-text-faint);
+}
+
+.triggerSummary {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.triggerArrow {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 10;
+  /* The longest option decides, between the trigger's width and 480px. */
+  width: max-content;
+  min-width: max(100%, 260px);
+  max-width: min(480px, calc(100vw - 2 * var(--space-4)));
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px var(--color-shadow);
+  padding: var(--space-2);
+}
+
+.search {
+  width: 100%;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-family: inherit;
+}
+
+.actionRow {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.clearButton {
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--color-text);
+}
+
+.popoverUp {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+
+/* Grows with the window: --list-max is what the viewport has left, measured when it opens. */
+.optionList {
+  max-height: var(--list-max, 240px);
+  overflow: auto;
+  margin-top: var(--space-2);
+}
+
+.sheetBody .optionList {
+  max-height: calc(85dvh - 200px);
+}
+
+.sheetBody .search {
+  min-height: 40px;
+}
+
+@media (max-width: 767px) {
+  .trigger {
+    min-height: 40px;
+  }
+
+  .option {
+    min-height: 48px;
+  }
+
+  .clearButton {
+    min-height: 40px;
+  }
+}
+
+.emptyNote {
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  padding: var(--space-1) var(--space-2);
+}
+
+.optionLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+  min-width: 0;
+}

@@ -1,0 +1,176 @@
+# Overrides the chart name used for every resource's name/labels.
+nameOverride: ""
+
+# Number of Cerebra pods sharing one session secret and configuration.
+replicaCount: 1
+
+image:
+  # Registry and image name, without a tag.
+  repository: ghcr.io/flant/cerebra
+  # Override the application version from Chart.yaml.
+  tag: ""
+
+# Optional Kubernetes image pull secrets, for example `[{name: registrysecret}]`.
+imagePullSecrets: []
+# Leave empty to use the cluster default.
+priorityClassName: ""
+vpa:
+  # Create a VerticalPodAutoscaler. Requires its CRD and controller.
+  enabled: false
+  updatePolicy:
+    # Use "Off" for recommendations only. Quote the mode in YAML.
+    updateMode: "Off"
+
+# Pod affinity rules.
+affinity: {}
+# Node selector for the pod.
+nodeSelector: {}
+# Tolerations for the pod.
+tolerations: []
+
+resources:
+  # Resource requests (CPU request without a limit, to avoid throttling).
+  requests:
+    cpu: 20m
+    memory: 128Mi
+  # Resource limits (RAM only).
+  limits:
+    memory: 256Mi
+
+service:
+  # Port cerebra's main HTTP API/UI listens on, and the Service/Ingress port.
+  port: 5173
+
+# Internal pod port for GET /healthz and GET /metrics. Excluded from Service and Ingress.
+healthPort: 8081
+
+metrics:
+  # Serve unauthenticated GET /metrics on healthPort.
+  enabled: true
+  podMonitor:
+    # Create a PodMonitor when metrics are enabled. Requires the Prometheus Operator CRD.
+    enabled: false
+    # Additional PodMonitor labels for Prometheus discovery.
+    labels: {}
+
+# Clusters to manage. Set access in `roleMapping`, credentials in `auth.hostCredentials`
+# and mount any private CA at `caCertFile`. Response limits in MiB default to
+# 16 for most requests and shards, and 32 for snapshots.
+hosts: []
+#  - name: "prod"
+#    url: "https://opensearch.prod.svc.cluster.local:9200"
+#    skipTlsVerify: false
+#    responseLimits:
+#      defaultMiB: 16
+#      shardsMiB: 16
+#      snapshotsMiB: 32
+#    caCertFile: "/etc/cerebra/ca/prod/ca.crt"
+#    roleMapping:
+#      dexGroups: { ops: viewer }
+#      keycloakGroups: { /platform/operators: viewer }
+#      gitlabGroups: { platform/operators: viewer }
+#      basicUsers: { alice: viewer }
+
+# Raw Volume entries, appended as-is to the Deployment - e.g. to mount an
+# OpenSearch cluster's CA cert Secret for a host's caCertFile above.
+extraVolumes: []
+#  - name: prod-ca
+#    secret:
+#      secretName: opendistro-certs
+# Raw VolumeMount entries, matching extraVolumes above.
+extraVolumeMounts: []
+#  - name: prod-ca
+#    mountPath: /etc/cerebra/ca/prod/ca.crt
+#    subPath: ca.crt
+#    readOnly: true
+
+thresholds:
+  # Heap usage percent for the heap bar's warn color on the Overview and Nodes pages.
+  heapWarnPercent: 70
+  # Heap usage percent for the heap bar's danger color.
+  heapDangerPercent: 85
+  # CPU usage percent for the CPU bar's warn color on the Overview and Nodes pages.
+  cpuWarnPercent: 70
+  # CPU usage percent for the CPU bar's danger color.
+  cpuDangerPercent: 85
+  # Load percent (1-minute load average divided by the node's cores) for the load meter's warn color on the Overview and Nodes pages.
+  loadWarnPercent: 70
+  # Load percent (1-minute load average divided by the node's cores) for the load meter's danger color.
+  loadDangerPercent: 100
+
+snapshotCache:
+  # Cache "which indices are snapshotted" in the background instead of
+  # recomputing it on every Overview load - listing every snapshot in every
+  # repository is the slowest part of that page. A manual refresh is always
+  # available from the Overview screen regardless of this setting.
+  enabled: true
+  # How often the background cache refreshes, in minutes.
+  refreshIntervalMinutes: 5
+  # Maximum indices tracked across all restores on one Snapshots page (1-256).
+  restoreProgressLimit: 32
+
+auth:
+  # Keep credentials in a private values.yaml outside the repository.
+  session:
+    # Idle timeout in minutes: activity slides the session's expiry forward by this much.
+    ttlMinutes: 60
+    # Absolute session lifetime in minutes since login. After it the user logs in again, which re-checks group membership.
+    maxLifetimeMinutes: 360
+    # Sets the session cookie's Secure flag; requires cerebra to sit behind TLS.
+    cookieSecure: true
+    # Required signing secret. Generate a unique value per installation with `openssl rand -base64 32`.
+    secret: ""
+  # Local accounts. A non-empty list enables Basic sign-in.
+  basicUsers: []
+  #  - username: "admin"
+  #    passwordHash: "$2a$10$..."
+  # Backend credentials keyed by `hosts[].name`. Omit the entry to send requests without authentication.
+  hostCredentials: {}
+  #  prod:
+  #    username: "admin"
+  #    password: "changeme"
+  # Dex OIDC client settings. Set issuer to enable Dex sign-in. When the block is omitted or empty, only other configured methods are offered.
+  dex: {}
+  #  issuer: "https://dex.example.com"
+  #  # Defaults to true to provision a Deckhouse DexClient and use its Secret.
+  #  deployDexClient: true
+  #  # Set both credentials when deployDexClient is false.
+  #  clientId: "cerebra"
+  #  clientSecret: ""
+  #  # The chart derives redirectUrl as https://<ingress.host>/auth/callback.
+  #  # Optional. Omit scopes or use [] for the default list shown here.
+  #  scopes: [openid, profile, email, groups]
+  #  # Optional dev-only host[:port] for server-side OIDC requests.
+  #  discoveryHost: ""
+  # External Keycloak OIDC client settings. Set the realm issuer to enable Keycloak sign-in.
+  keycloak: {}
+  #  issuer: "https://sso.example.com/realms/cerebra"
+  #  clientId: "cerebra"
+  #  clientSecret: ""
+  #  # The chart derives redirectUrl as https://<ingress.host>/auth/keycloak/callback.
+  #  # Optional. Omit scopes or use [] for the default list shown here.
+  #  scopes: [openid, profile, email]
+  #  # Optional dev-only host[:port] for server-side OIDC requests.
+  #  discoveryHost: ""
+  # External GitLab OIDC client settings. Set the instance issuer to enable GitLab sign-in.
+  gitlab: {}
+  #  issuer: "https://gitlab.example.com"
+  #  clientId: "cerebra"
+  #  clientSecret: ""
+  #  # The chart derives redirectUrl as https://<ingress.host>/auth/gitlab/callback.
+  #  # Optional. Omit scopes or use [] for the default list shown here.
+  #  scopes: [openid]
+  #  # Optional dev-only host[:port] for server-side OIDC requests.
+  #  discoveryHost: ""
+  # Custom roles as name -> list of permissions, merged over the built-in `viewer`/`admin` roles.
+  customRoles: {}
+
+ingress:
+  # Set a public hostname to create an Ingress and derive OIDC callbacks.
+  host: ""
+  # Leave empty for the default Ingress class.
+  className: ""
+  # Set a cert-manager ClusterIssuer to create a Certificate. Otherwise provide `<name>-tls`.
+  clusterIssuer: ""
+  # Extra Ingress annotations.
+  annotations: {}

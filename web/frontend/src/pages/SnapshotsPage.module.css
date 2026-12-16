@@ -1,0 +1,787 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.repoPicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.repoPicker select {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-family: inherit;
+}
+
+/* Block, same width/centring as .settingsLink below it, so a long bucket
+   name wraps or truncates in its own row instead of pushing the name filter
+   sideways in the toolbar. */
+.repoDetail {
+  display: block;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: calc(-1 * var(--space-2)) auto 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+/* Grows to 200px but gives the width back when the toolbar runs out — at a
+   fixed width it pushed the Create button off the right edge. */
+.nameFilter {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-family: inherit;
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 240px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--page-max-width);
+  margin: 0 auto var(--space-3);
+}
+
+.pageControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pageSizePicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.pageSizePicker select {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+}
+
+.pageButton {
+  composes: pageButton from "../styles/pagination.module.css";
+}
+
+.pageInfo {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+}
+
+/* Sits under the repository row, so it reads as acting on the repository
+   above it rather than as another toolbar action. Block, not inline-block,
+   so it shares the centred column's left edge with the toolbar and table
+   rather than hugging the viewport's. */
+.settingsLink {
+  display: block;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: var(--space-1) auto var(--space-4);
+  text-align: left;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.settingsLink:hover {
+  color: var(--color-text);
+}
+
+/* Groups the two buttons as one flex item so they wrap together — without
+   this the toolbar could wrap Refresh and Create snapshot onto separate
+   lines independently. Row on wide screens, same as before. */
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Below the width where this group drops to its own toolbar line (~880px,
+   measured), column reads better than a lone row off to one side. */
+@media (max-width: 880px) {
+  .toolbarActions {
+    flex-direction: column;
+    align-items: stretch;
+    margin-left: 0;
+  }
+}
+
+/* Phone class (below 768px, see styles/breakpoints.ts): each control owns a
+   full-width row, so nothing is left half-wide against the opposite edge. */
+@media (max-width: 767px) {
+  .repoPicker,
+  .nameFilter,
+  .toolbarActions {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  .repoPicker select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Two buttons side by side: stacked they push the list off the first screen. */
+  .toolbarActions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .toolbarActions > button {
+    flex: 1 1 0;
+  }
+
+  /* Its own row above the buttons rather than a third of one. */
+  .staleNotice {
+    flex: 1 1 100%;
+  }
+}
+
+/* Yellow, not red — a slow cache, not a failure. */
+.staleNotice {
+  color: var(--color-yellow);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+
+.refreshButton {
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.refreshButton:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.refreshButton:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.primaryButton {
+  padding: 6px var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: var(--color-bg-sunken);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  cursor: not-allowed;
+  background: var(--color-bg-sunken);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.card {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin: 0 auto var(--space-5);
+  max-width: var(--page-max-width);
+  container: snapshots-card / inline-size;
+}
+
+.table {
+  width: 100%;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+/* Fixed layout so paging or sorting into a block of long names never shifts
+   the columns sideways. Every column but the name has a width, so the name
+   takes whatever the page cap leaves. These are the widths one-line cells
+   need (a timestamp is 19 mono characters). Below 1280px the list is cards
+   and this table is not rendered. */
+.table {
+  table-layout: fixed;
+}
+
+/* Column widths live on the <col>s in SnapshotsPage.tsx (dragged ones from
+   localStorage). A table dragged wider than the card scrolls here; the card
+   itself clips to its rounded corners. */
+.tableScroll {
+  overflow-x: auto;
+}
+
+/* A header dragged narrower than its label clips it inside its own box; the
+   cell itself stays unclipped, or it would cut off the half of the resize
+   handle that straddles its edge. */
+.table .sortButton {
+  overflow: hidden;
+}
+
+
+
+
+
+
+
+
+
+.repoMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0 auto var(--space-3);
+  max-width: var(--page-max-width);
+}
+
+.repoMetaRow .repoDetail,
+.repoMetaRow .settingsLink {
+  width: auto;
+  margin: 0;
+  max-width: none;
+}
+
+.coveragePill {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-muted);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.actionsCell {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: var(--space-2) !important;
+  padding-right: var(--space-2) !important;
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rowActionButton {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  cursor: pointer;
+}
+
+.rowActionButton:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+/* Destructive outline: red border and text on the page background. */
+.rowActionDanger {
+  background: none;
+  border-color: var(--color-red);
+  color: var(--color-red);
+}
+
+.rowActionDanger:hover:not(:disabled) {
+  background: var(--color-red-bg);
+  border-color: var(--color-red);
+  color: var(--color-red);
+}
+
+.rowActionButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Sunken header and column rules, so the grid reads as a table rather than
+   as values floating in space. */
+.table thead th {
+  position: relative;
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  background: var(--color-bg-sunken);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table thead th + th,
+.table tbody td + td {
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.sortButton {
+  composes: sortButton from "../styles/sortableHeader.module.css";
+}
+
+.sortArrow {
+  composes: sortArrow from "../styles/sortableHeader.module.css";
+}
+
+.sortArrowActive {
+  composes: sortArrowActive from "../styles/sortableHeader.module.css";
+}
+
+.table tbody td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background: var(--color-bg-sunken);
+}
+
+.table [data-nowrap] {
+  white-space: nowrap;
+}
+
+.numeric {
+  font-family: var(--font-mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.numeric .sortButton {
+  justify-content: flex-end;
+}
+
+.timestamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+/* A name too long for the column is clipped rather than wrapped: wrapping
+   would give rows uneven heights, and the full name is in the snapshot's
+   detail dialog either way. max-width: 0 + min-width: 100% is what lets the
+   cell shrink below the name's natural width - without it the button's own
+   content sets a floor the column can never go under, which at narrow
+   viewports pushed the table out past the card (same pattern as
+   .indexName in SnapshotDetailModal.module.css). */
+.snapshotName {
+  display: block;
+  max-width: 0;
+  min-width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 24px;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  cursor: pointer;
+}
+
+.snapshotName:hover {
+  color: var(--color-text);
+  text-decoration-color: currentColor;
+}
+
+/* A line of its own under the running snapshot: the bar's detail ("173.3gb /
+   464.1gb · 12/24 shards") needs more than the State column's width to stay on
+   one line. */
+.progressRow td {
+  padding-top: 0 !important;
+  white-space: nowrap;
+}
+
+.progressRow td > * {
+  max-width: 480px;
+}
+
+.table tbody tr:has(+ .progressRow) td {
+  border-bottom: none;
+}
+
+.restoreBanner {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin: 0 auto var(--space-4);
+  max-width: var(--page-max-width);
+}
+
+.restoreBannerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  margin-bottom: var(--space-2);
+}
+
+/* Destructive outline: it opens the dialog that deletes the restored indices. */
+.restoreBannerCancel {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: none;
+  border: 1px solid var(--color-red);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-red);
+  cursor: pointer;
+}
+
+.restoreBannerCancel:hover {
+  background: var(--color-red-bg);
+}
+
+.restoreBannerNote {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.restoreBannerNote:not(:last-child) {
+  margin-bottom: var(--space-2);
+}
+
+/* Red for FAILED, amber for PARTIAL: the same tone as the state badge. */
+.shardsFailed {
+  color: var(--color-red);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.shardsFailed.warning {
+  color: var(--color-yellow);
+}
+
+.emptyRow {
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: center;
+  padding: var(--space-5) !important;
+}
+
+.empty {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.emptyHint {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.error {
+  color: var(--color-red);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  max-width: var(--page-max-width);
+  margin: 0 auto var(--space-3);
+}
+
+.filterChips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 auto var(--space-3);
+  max-width: var(--page-max-width);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--color-bg-sunken);
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chipCount {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.chip[data-state="failed"]:not(:disabled) .chipCount {
+  color: var(--color-red);
+}
+
+.chip[data-state="partial"]:not(:disabled) .chipCount {
+  color: var(--color-yellow);
+}
+
+/* Not a filter: states a fact about the cluster, in the warning colour. */
+.chipWarning {
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  border: 1px solid var(--color-yellow);
+  background: var(--color-yellow-bg);
+  color: var(--color-yellow);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-medium);
+}
+
+/* Cards, below 1280px. The actions sit in the head next to the name, so
+   Delete is never on screen without the snapshot it deletes. */
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 auto var(--space-5);
+  padding: 0;
+  list-style: none;
+  max-width: var(--page-max-width);
+}
+
+.snapshotCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Not the table cell's max-width: 0 trick: the name shares a flex row with the actions. */
+.cardHead .snapshotName {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+}
+
+.cardHead .rowActions {
+  flex-shrink: 0;
+}
+
+.cardHead .rowActionButton {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+}
+
+/* Value pairs, label above value. Two columns on phones (the first is wider:
+   it holds the timestamp), three on tablets. */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.fact {
+  min-width: 0;
+}
+
+.fact dt {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  white-space: nowrap;
+}
+
+.cardProgress {
+  white-space: nowrap;
+}
+
+.emptyCard {
+  margin: 0 auto var(--space-3);
+  max-width: var(--page-max-width);
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.cardSort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 auto var(--space-3);
+  max-width: var(--page-max-width);
+}
+
+.cardSortPicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.cardSortPicker select {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  font-family: inherit;
+}
+
+/* Phones: 40px targets for everything tappable on this page. */
+@media (max-width: 767px) {
+  /* The name gets the whole row and the actions sit right under it. */
+  .cardHead {
+    flex-wrap: wrap;
+  }
+
+  .cardHead .snapshotName {
+    flex-basis: 100%;
+  }
+
+  .refreshButton,
+  .primaryButton,
+  .nameFilter,
+  .repoPicker select,
+  .pageSizePicker select,
+  .cardSortPicker select,
+  .settingsLink,
+  .chip,
+  .restoreBannerCancel,
+  .snapshotName {
+    min-height: 40px;
+  }
+
+  .pageButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .toolbarActions {
+    align-self: stretch;
+  }
+}

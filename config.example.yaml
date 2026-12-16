@@ -1,0 +1,151 @@
+# Before startup, see docs/configuration.md for required values and environment overrides.
+# host: 127.0.0.1  # Use loopback for a local binary. The default is 0.0.0.0.
+port: 5173
+
+# Internal HTTP port for unauthenticated GET /healthz and GET /metrics.
+# Restrict access to kubelet and trusted collectors.
+healthPort: 8081
+
+# Metrics are enabled even when this section is omitted.
+metrics:
+  enabled: true
+
+hosts:
+  - name: "Local cluster"
+    url: "http://localhost:9200"
+    # Per response after decompression. Zero selects the defaults below.
+    # responseLimits:
+    #   defaultMiB: 16
+    #   shardsMiB: 16       # _cat/shards
+    #   snapshotsMiB: 32    # _snapshot
+    # Omit entirely for a cluster with no security plugin - cerebra just
+    # won't send an Authorization header.
+    # auth:
+    #   username: "elastic"
+    #   password: "changeme"
+    # TLS with an internal CA not in the system trust store:
+    # caCertFile: "/etc/cerebra/ca/root-ca.pem"
+    # Self-signed/dev certs only:
+    # skipTlsVerify: true
+    # A cluster with no matching assignment is unavailable to that caller.
+    roleMapping:
+      dexGroups: { ops-team: admin, read-team: viewer }
+      # keycloakGroups: { /platform/operators: admin }
+      # gitlabGroups: { platform/operators: viewer }
+      basicUsers: { admin: admin, viewer: viewer }
+
+# Heap/CPU/load bar coloring thresholds (disk bars use the cluster's own
+# watermark settings instead). Load is the 1-minute load average divided by
+# the node's cores, in percent. Defaults shown below.
+# heapWarnPercent: 70
+# heapDangerPercent: 85
+# cpuWarnPercent: 70
+# cpuDangerPercent: 85
+# loadWarnPercent: 70
+# loadDangerPercent: 100
+
+# Overview and Snapshots share cached repository listings by default.
+# progressPollSeconds controls status checks for running snapshots.
+# The UI polls restore progress every two seconds for up to
+# restoreProgressLimit indices across all restores on the page.
+# snapshotCache:
+#   enabled: true
+#   refreshIntervalMinutes: 5
+#   progressPollSeconds: 15
+#   restoreProgressLimit: 32
+
+# User sign-in settings. Configure one or more sign-in methods.
+auth:
+  # Fill basicUsers to offer a username and password form. Store bcrypt hashes
+  # here or supply the list through CEREBRA_AUTH_BASIC_USERS from a Secret.
+  # Generate a bcrypt hash with htpasswd from Apache HTTP Server tools.
+  # Run `htpasswd -nBC 12 admin` and enter the password twice at the prompts.
+  # Copy only the part after `admin:` into passwordHash, including the leading $.
+  # Repeat with `htpasswd -nBC 12 viewer` for the second account.
+  # Assign local roles under hosts[].roleMapping.basicUsers.
+  basicUsers:
+    - username: "admin"
+      passwordHash: "$2a$10$replace-with-a-real-bcrypt-hash"
+    - username: "viewer"
+      passwordHash: "$2a$10$replace-with-a-real-bcrypt-hash"
+
+  # All sign-in methods use the same signed session cookie.
+  session:
+    # Required: `openssl rand -base64 32`, one per deployment (prefer
+    # CEREBRA_AUTH_SESSION_SECRET). cerebra refuses to start with a
+    # "changeme..." placeholder.
+    secret: ""
+    ttlMinutes: 60          # idle timeout; activity slides the expiry
+    maxLifetimeMinutes: 360 # absolute limit since login
+    cookieSecure: true   # requires TLS in front of cerebra; false for
+                          # plain-HTTP testing only
+
+  # Custom roles, as name -> permissions. Two roles exist without being
+  # declared here: "viewer" (cluster, templates and
+  # snapshots read permissions) and "admin"
+  # (everything). Declaring either name replaces what it grants.
+  #
+  # The full permission list:
+  #   cluster:read             overview, nodes, shard details, allocation
+  #                            explain, settings reads, snapshot coverage and cache refresh
+  #   cluster:settings:write   editing cluster settings, retrying failed
+  #                            allocations, excluding/including nodes from
+  #                            allocation
+  #   index:write              close, open, refresh, flush, force-merge,
+  #                            clear-cache
+  #   index:recover            allocate empty primaries (data loss)
+  #   index:delete             deleting an index, including restore cancellation with snapshot:read
+  #   index:settings:write     editing per-index settings
+  #   shard:relocate           moving a shard, cancelling an allocation
+  #   index:template:read      reading both template kinds and simulating index templates
+  #   index:template:write     creating, updating and deleting templates
+  #   snapshot:read            listing repositories, snapshots and progress
+  #   snapshot:write           creating/restoring snapshots, throughput and
+  #                            repository settings
+  #   snapshot:restore:global-state  restoring global cluster state (also needs snapshot:write)
+  #   snapshot:delete          deleting a snapshot
+  #
+  # customRoles:
+  #   # Can run a backup and restore it, but can't touch indices directly
+  #   # or delete an existing snapshot.
+  #   snapshot-operator:
+  #     - cluster:read
+  #     - snapshot:read
+  #     - snapshot:write
+  #   # Day-to-day index maintenance, but no deletions and no cluster-wide
+  #   # settings changes.
+  #   index-operator:
+  #     - cluster:read
+  #     - snapshot:read
+  #     - index:write
+  #     - index:settings:write
+  #     - shard:relocate
+
+  # Fill dex to offer a Sign in with Dex button. Assign the groups from the
+  # verified ID token under hosts[].roleMapping.dexGroups.
+  # dex:
+  #   issuer: "https://dex.example.com"
+  #   clientId: "cerebra"               # prefer CEREBRA_AUTH_DEX_CLIENT_ID
+  #   clientSecret: "changeme"          # prefer CEREBRA_AUTH_DEX_CLIENT_SECRET
+  #   redirectUrl: "https://cerebra.example.com/auth/callback"
+  #   scopes: [openid, profile, email, groups] # optional, omit or use [] for this default
+  #   discoveryHost: ""                       # optional dev-only host[:port] for server-side OIDC requests
+
+  # Cerebra reads the Keycloak groups array from the ID token.
+  # keycloak:
+  #   issuer: "https://sso.example.com/realms/cerebra"
+  #   clientId: "cerebra"       # prefer CEREBRA_AUTH_KEYCLOAK_CLIENT_ID
+  #   clientSecret: "changeme"  # prefer CEREBRA_AUTH_KEYCLOAK_CLIENT_SECRET
+  #   redirectUrl: "https://cerebra.example.com/auth/keycloak/callback"
+  #   scopes: [openid, profile, email] # optional, omit or use [] for this default
+  #   discoveryHost: ""                # optional dev-only host[:port] for server-side OIDC requests
+
+  # Cerebra reads the GitLab groups_direct array from the ID token. Use full paths
+  # to groups where users are direct members. The default scope is openid.
+  # gitlab:
+  #   issuer: "https://gitlab.example.com"
+  #   clientId: "cerebra"       # prefer CEREBRA_AUTH_GITLAB_CLIENT_ID
+  #   clientSecret: "changeme"  # prefer CEREBRA_AUTH_GITLAB_CLIENT_SECRET
+  #   redirectUrl: "https://cerebra.example.com/auth/gitlab/callback"
+  #   scopes: [openid]  # optional, omit or use [] for this default
+  #   discoveryHost: "" # optional dev-only host[:port] for server-side OIDC requests

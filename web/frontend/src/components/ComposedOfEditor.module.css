@@ -1,0 +1,176 @@
+/* Fixed label column, content on the rest - matches IndexTemplateModal's
+   .fieldRow rather than stacking the label above its row. */
+/* Stands in for the × that every Settings and Mappings row carries, so the
+   input boxes - the edge the eye follows - end on one line. */
+.field {
+  display: grid;
+  grid-template-columns: 140px 1fr 20px;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+  padding-top: 6px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.fieldHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-faint);
+}
+
+/* One frame around chips and input, like a Gmail "To" field: the input flows
+   after the last chip and wraps only when the row runs out of room. */
+.inputFrame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  padding: 5px var(--space-2);
+  min-height: 34px;
+  /* The dropdown is positioned against this frame: .picker can be squeezed
+     narrow by a long run of chips. */
+  position: relative;
+}
+
+.inputFrame:has(.pickerInput:focus) {
+  border-color: var(--color-accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: 999px;
+  padding: 2px 2px 2px var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.chipRemove {
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  font-size: var(--text-base);
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.chipRemove:hover {
+  color: var(--color-red);
+}
+
+.picker {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.pickerInput {
+  background: none;
+  border: none;
+  color: var(--color-text);
+  padding: 1px 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+}
+
+.pickerInput:focus {
+  outline: none;
+}
+
+.pickerInput:disabled {
+  color: var(--color-text-faint);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  max-height: 200px;
+  overflow-y: auto;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+.dropdownOption {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 6px var(--space-2);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+}
+
+.dropdownOption:hover {
+  background: var(--color-bg-sunken);
+}
+
+.dropdownEmpty {
+  padding: 6px var(--space-2);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+@media (max-width: 640px) {
+  /* Matches IndexTemplateModal's own .fieldRow collapse at this width. */
+  .field {
+    grid-template-columns: 1fr;
+  }
+
+  .label {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .inputFrame {
+    min-height: 40px;
+  }
+
+  /* The input is the tap target, not the frame around it. */
+  .pickerInput {
+    min-height: 40px;
+  }
+
+  .dropdownOption {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+  }
+
+  .chipRemove {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

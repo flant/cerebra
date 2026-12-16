@@ -1,0 +1,13 @@
+apiVersion: v2
+name: cerebra
+description: Web administration for Elasticsearch and OpenSearch clusters
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/flant/cerebra
+sources:
+  - https://github.com/flant/cerebra
+keywords:
+  - elasticsearch
+  - opensearch
+  - cerebra

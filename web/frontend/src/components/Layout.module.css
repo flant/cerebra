@@ -1,0 +1,318 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-5);
+  height: 56px;
+  flex-shrink: 0;
+  background: var(--color-bg-sunken);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* Brand and cluster selector: transparent to the bar on a single row, one
+   line of their own when the bar wraps (see the tablet query below). */
+.start {
+  display: contents;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brandMark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.brandName {
+  font-weight: 600;
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  letter-spacing: -0.01em;
+}
+
+/* A button, not a tab: filled, outlined and set apart from the nav. */
+.commandButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 4px var(--space-3);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.commandButton:hover {
+  border-color: var(--color-accent);
+}
+
+.commandKbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+/* Only where there is a keyboard to press it with. */
+@media not ((hover: hover) and (pointer: fine)) {
+  .commandKbd {
+    display: none;
+  }
+}
+
+/* Keep Jump visually separate from the navigation links. */
+.navGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Theme, username and Log out, pushed to the right edge. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  /* Literal, not --text-md: that grew for the rest of the UI; topbar stays. */
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+}
+
+.navLinkActive {
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+}
+
+.hostSelect {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  /* Literal: see .navLink above, same reason. */
+  font-size: 15px;
+  line-height: 24px;
+  font-family: inherit;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  /* Literal: see .navLink above, same reason. */
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--color-text-muted);
+}
+
+/* Initials and a name made from the account, the full account in the tooltip
+   and the dialog: an e-mail login would otherwise be cut at the "@". */
+.identityUser {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  max-width: 26ch;
+  padding: 2px var(--space-2) 2px 2px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.identityName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.identityUser:hover {
+  border-color: var(--color-border-interactive);
+  background: var(--color-bg-raised);
+}
+
+.identityLogout {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.identityLogout:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+/* No max-width: a line-length cap belongs on prose and forms, while the matrix
+   and tables earn every pixel. Capping here also starves ShardBoard's
+   ResizeObserver, which derives its column count from this width — on a 2560px
+   screen it halved the matrix's columns. Narrow pages set their own cap. */
+.content {
+  flex: 1;
+  padding: var(--space-4) var(--space-5);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Below the width where one row fits the tabs plus host and account
+   controls, brand/cluster and account share the first row and navigation
+   plus Jump take the second. */
+@media (max-width: 1359px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .start {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: var(--space-3);
+  }
+
+  .tools {
+    order: 1;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .navGroup {
+    order: 2;
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 960px) {
+  .hostSelect {
+    max-width: 180px;
+  }
+
+  .identityUser {
+    max-width: 18ch;
+  }
+}
+
+/* Phones: one row of brand mark, cluster selector and the menu button; the
+   rest lives in the PhoneMenu sheet. */
+@media (max-width: 767px) {
+  .topbar {
+    flex-wrap: nowrap;
+    height: 56px;
+    padding: 0 var(--space-3);
+    gap: var(--space-2);
+  }
+
+  .start {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .hostSelect {
+    flex: 1 1 auto;
+    max-width: none;
+    min-height: 40px;
+  }
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  border-color: var(--color-accent);
+}
+
+.menuIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Below this the gutters start costing more than they're worth: at 390px the
+   page's 32px padding plus a card's own 16px left barely 290px for content,
+   which is less than the shard matrix needs for its three-column minimum. */
+@media (max-width: 560px) {
+  .content {
+    padding: var(--space-3);
+  }
+}

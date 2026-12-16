@@ -1,0 +1,81 @@
+# Cerebra Helm chart
+
+Deploy [Cerebra](https://github.com/flant/cerebra) to manage Elasticsearch and OpenSearch clusters from one web interface.
+
+The chart and application have independent versions. By default, the chart
+uses `ghcr.io/flant/cerebra` with the `appVersion` tag from [Chart.yaml](Chart.yaml).
+See [values.yaml](values.yaml) for all settings and defaults, including
+`image.repository`, `image.tag` and `imagePullSecrets`.
+
+## Install
+
+Use Helm 3 and an existing `cerebra` namespace with a TLS Secret named
+`cerebra-tls`. Save this example as `values.yaml` in a private directory
+outside the repository. It grants `operator` read-only access to `search`.
+
+```yaml
+ingress:
+  host: cerebra.example.com
+hosts:
+  - name: search
+    url: https://search.example.com:9200
+    roleMapping:
+      basicUsers:
+        operator: viewer
+auth:
+  session:
+    secret: "changeme-signing-key"
+  basicUsers:
+    - username: operator
+      passwordHash: "<bcrypt hash>"
+  hostCredentials:
+    search:
+      username: "<backend account>"
+      password: "<backend password>"
+```
+
+Replace both hostnames and the credentials before installing.
+
+- Replace `changeme-signing-key` with the output of `openssl rand -base64 32`.
+  Keep the same key across replicas and upgrades.
+- Run `htpasswd -nBC 12 operator` and copy the hash after `operator:`,
+  including the leading dollar sign, into `passwordHash`.
+- Set the backend username and password under `auth.hostCredentials.search`.
+  Omit `hostCredentials` if the backend accepts anonymous requests.
+
+Keep `values.yaml` out of version control. Restrict access to this file,
+rendered manifests and Helm release records because they contain credentials.
+
+From the directory containing `values.yaml`, run the following command.
+
+```sh
+helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
+  --version 0.1.0 --namespace cerebra \
+  -f values.yaml --wait
+```
+
+For a local checkout, replace the OCI reference with the absolute path to
+the repository's `.helm` directory and omit `--version`. Open the HTTPS hostname and sign in as `operator`.
+The default chart renders without credentials. Cerebra requires a signing key
+and at least one sign-in method at startup. To sign in, a user needs a role
+on at least one configured cluster.
+
+## Deployment options
+
+- Leave `ingress.host` empty to use only the ClusterIP Service. Set
+  `ingress.clusterIssuer` to request a certificate from cert-manager.
+  For OIDC, set `ingress.host` to the hostname users visit over HTTPS.
+- Assign provider groups to roles per cluster. Dex uses `/auth/callback`,
+  Keycloak uses `/auth/keycloak/callback` and GitLab uses `/auth/gitlab/callback`.
+  External Dex clients require `auth.dex.deployDexClient: false`, a client ID
+  and a secret. Managed Dex requires the Deckhouse DexClient controller.
+- To trust an internal CA, mount its Secret using `extraVolumes` and
+  `extraVolumeMounts`, and set the host's `caCertFile` to the mounted path.
+- Replicas share a signing key. Grant the backend account access to the
+  `.cerebra` service alias and its backing indices for shared writes.
+- The internal health port serves `/healthz` and, by default, `/metrics` without login.
+  Restrict access to probes and trusted collectors. Enable
+  `metrics.podMonitor.enabled` for Prometheus Operator discovery.
+- Set `vpa.enabled: true` on clusters with a VerticalPodAutoscaler controller.
+  The default `vpa.updatePolicy.updateMode: "Off"` reports recommendations.
+  Set it to `"Initial"` to apply recommendations when pods are created.

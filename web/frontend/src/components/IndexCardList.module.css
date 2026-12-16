@@ -1,0 +1,80 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.card {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* The row whose details are open, as in the Table. */
+.active {
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-raised));
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+/* The whole card is the touch target. */
+.cardButton {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-3);
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text);
+}
+
+.fact {
+  font-family: var(--font-mono);
+}
+
+.label {
+  font-family: var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.backedUp {
+  color: var(--color-green);
+}
+
+.noBackup {
+  color: var(--color-text-muted);
+}
+
+.empty {
+  padding: var(--space-5);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}

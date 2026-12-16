@@ -1,0 +1,158 @@
+.templateName {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-tight);
+  overflow-wrap: anywhere;
+}
+
+.loading,
+.error {
+  color: var(--color-text-faint);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+.error {
+  color: var(--color-red);
+}
+
+.form {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Keep the preview in view on short desktop screens. Phones stack the fields. */
+@media (min-width: 768px) and (max-height: 850px) {
+  .form {
+    gap: var(--space-4);
+  }
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: var(--space-4);
+}
+
+/* Lines the label up with the input's text. Scoped to .fieldRow: .label also
+   sits stacked above an input (Name), where the offset would be wrong. */
+.fieldRow > .label {
+  padding-top: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-muted);
+}
+
+.fieldHint {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-text-faint);
+}
+
+.input {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: 6px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  width: 100%;
+}
+
+/* Stacked above the rows rather than beside them, so it needs the × reserve
+   of its own to end where they do. */
+.nameField {
+  margin-right: calc(28px + var(--space-2));
+}
+
+/* Priority is a short number, not free text - full width just left a long
+   empty run past the digits. */
+.priorityInput {
+  width: 100px;
+}
+
+/* Settings and Mappings rows end a × column short of the dialog's edge, so
+   the footer gives up the same width and Save lines up with the inputs. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-right: calc(28px + var(--space-2));
+}
+
+.cancelButton {
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.saveButton {
+  background: var(--color-accent);
+  color: var(--color-bg-sunken);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.saveButton:disabled {
+  cursor: default;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-faint);
+}
+
+.saveError {
+  color: var(--color-red);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .fieldRow {
+    grid-template-columns: 1fr;
+  }
+
+  /* One column below this width, so there is no × column to reserve for. */
+  .footer,
+  .nameField {
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .input,
+  .cancelButton,
+  .saveButton {
+    min-height: 40px;
+  }
+}

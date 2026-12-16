@@ -1,0 +1,963 @@
+/* overflow: hidden, needed to clip rows to the rounded corners, would also
+   clip a tooltip opening near the top/bottom edge — e.g. the Exclude button's
+   "below" tooltip on the last row. clip honours overflow-clip-margin while
+   hidden doesn't, so the corners still round but a tooltip escapes within that
+   margin. Same fix as ShardBoard.module.css's .tableScroll. */
+/* Capped and centred like the other pages (--page-max-width): uncapped, eight
+   columns stretched to 2494px at 2560, putting 183px under "17". The cap is generous
+   because the meters absorb the extra rather than the text columns. */
+.wrapper {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: clip;
+  overflow-clip-margin: 60px;
+}
+
+table {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+}
+
+/* Horizontal scroll for a table dragged wider than the card; the card itself
+   clips to its rounded corners. */
+.tableScroll {
+  overflow-x: auto;
+}
+
+/* Marks the node list itself. The node modal renders inside this component,
+   so the phone card rules below need a selector its tables don't match. */
+.nodeTable {
+  width: 100%;
+}
+
+/* From the first column drag on (see useFrozenColumns): every column at its
+   own width and the table exactly as wide as they add up to. A column dragged
+   narrower than its content cuts it off with an ellipsis. */
+.sized {
+  table-layout: fixed;
+  width: 0;
+}
+
+.sized td,
+.sized .sortButton {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sized to its content: longest name plus MASTER and Exclude (229px here,
+   ~405 for opensearch-data-hot-eu-central-1a-7). width: 1px + nowrap
+   shrink-to-content idiom. */
+@media (min-width: 1101px) {
+  .wrapper thead th:first-child,
+  .wrapper tbody td:first-child {
+    width: 1px;
+    white-space: nowrap;
+  }
+}
+
+/* Below that it gives way instead, or it pushes the table past the window.
+   Raised from 200px with --text-base's bump. */
+@media (max-width: 1100px) {
+  .wrapper tbody td:first-child {
+    max-width: 230px;
+  }
+}
+
+/* Equal width, or they don't read as a pair: left to content Disk ran ~80px
+   wider, its figures being the longer string. */
+.meterColumn {
+  width: 22%;
+}
+
+/* Without a floor, these shrank to their header's own width, cramping the
+   value and letting "Load (1m)" wrap onto two lines at the space. 115px
+   fits label plus sort arrow (83px) plus the cell's 2 x 16px padding;
+   nowrap backs that up so it can't wrap at the space regardless. */
+.numericColumn {
+  min-width: 115px;
+}
+
+.numericColumn .sortButton {
+  white-space: nowrap;
+}
+
+/* Header centred too, or it sits left of the centred cells below it. */
+.meterColumn .sortButton {
+  justify-content: center;
+}
+
+/* Sunken header and column rules, so the grid reads as a table rather than
+   as values floating in space. */
+thead th {
+  position: relative;
+  text-align: left;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  background: var(--color-bg-sunken);
+  border-bottom: 1px solid var(--color-border);
+}
+
+thead th + th,
+tbody td + td {
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.sortButton {
+  composes: sortButton from "../styles/sortableHeader.module.css";
+}
+
+.sortArrow {
+  composes: sortArrow from "../styles/sortableHeader.module.css";
+}
+
+.sortArrowActive {
+  composes: sortArrowActive from "../styles/sortableHeader.module.css";
+}
+
+tbody td {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr {
+  /* The overload marker is positioned against the row. */
+  position: relative;
+}
+
+tbody tr:hover {
+  background: var(--color-bg-sunken);
+}
+
+/* A row (or phone card) with a metric at warn or danger: a bar on its left
+   edge in the worst level's colour, so a hot node is found by scanning down
+   the page rather than by reading every bar. */
+.overloadMark {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  pointer-events: none;
+}
+
+.overloadWarn {
+  background: var(--color-yellow);
+}
+
+.overloadDanger {
+  background: var(--color-red);
+}
+
+.nodeNameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* Lets the name button shrink, or the ellipsis never engages. */
+  min-width: 0;
+}
+
+/* Name and its badges; the exclude button is outside it, so it always ends
+   the row whatever is in here. */
+.nodeIdent {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.nodeIdent > .masterMark,
+.nodeIdent > .excludedMark {
+  flex-shrink: 0;
+}
+
+/* Hosts the tooltip the truncating button can't; shrinks with it. */
+.nodeNameWrap {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The node's name opens the thread pools/memory/hot threads modal — a button
+   styled to read as text. The rest of the row isn't clickable, unlike an
+   earlier version of this view. */
+.nodeNameButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  min-height: 24px;
+  /* A standing mark that this opens something: unmarked, it read as plain
+     text and the modal went unfound. Dotted rather than the accent colour,
+     which the MASTER tag beside it already uses for a status. */
+  text-decoration: underline dotted;
+  text-decoration-color: var(--color-text-faint);
+  text-underline-offset: 3px;
+  /* TruncatedName cuts the name's head when the column is too narrow; the
+     column is sized to hold the longest name in full above 1100px. */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nodeNameButton:hover {
+  color: var(--color-accent-strong);
+  text-decoration: underline solid;
+  text-decoration-color: currentColor;
+}
+
+.masterMark {
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.excludedMark {
+  color: var(--color-red);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.excludeBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-red-bg);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+}
+
+.clearExcludesButton {
+  background: none;
+  border: 1px solid var(--color-red);
+  border-radius: var(--radius-sm);
+  color: var(--color-red);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  padding: 3px var(--space-2);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.clearExcludesButton:hover:not(:disabled) {
+  background: var(--color-bg-raised);
+}
+
+.clearExcludesButton:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.excludeButton,
+.includeButton {
+  margin-left: auto;
+  background: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-family: inherit;
+  padding: var(--space-0-5) 7px;
+  min-height: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* A disruptive action, not a neutral chip: shards start moving off the node.
+   Warning outline, the same style as the other disruptive row actions. */
+.excludeButton {
+  border: 1px solid var(--color-yellow);
+  color: var(--color-yellow);
+}
+
+.excludeButton:hover:not(:disabled) {
+  background: var(--color-yellow-bg);
+}
+
+.includeButton {
+  border: 1px solid var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.includeButton:hover:not(:disabled) {
+  background: var(--color-bg-sunken);
+}
+
+.excludeButton:disabled,
+.includeButton:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.roles {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Sits between the exclude banner and the table, same visual weight as
+   excludeBanner's row (padding, border, size) so the two don't read as
+   different levels of UI. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.roleFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Pushed right even when the role filters wrap onto their own line. */
+.orderGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.orderLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.orderSelect {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  min-height: 28px;
+}
+
+.orderDirection {
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: 1;
+  min-width: 28px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+.orderDirection:disabled {
+  cursor: default;
+  color: var(--color-text-faint);
+  border-color: var(--color-border-subtle);
+}
+
+/* Pills, matching the Overview toolbar's filter chips: these are filters, and
+   a checkbox beside a row of pills elsewhere read as two different kinds of
+   control. One weight for both states, or the row shifts when one is
+   toggled. */
+.rolePill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rolePill:hover {
+  color: var(--color-text);
+}
+
+.rolePillActive {
+  background: rgba(79, 195, 217, 0.14);
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.rolePillActive:hover {
+  color: var(--color-accent-strong);
+}
+
+/* Collapsed by default: attributes are reference detail (allocation
+   awareness zones, racks, whatever an operator set), not something every
+   row needs open to be scanned at a glance. */
+.attributesDetails {
+  margin-top: 3px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+}
+
+.attributesDetails summary {
+  cursor: pointer;
+  color: var(--color-text-faint);
+  width: fit-content;
+}
+
+.attributesDetails summary:hover {
+  color: var(--color-text);
+}
+
+.attributesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  margin: var(--space-1) 0 0;
+}
+
+/* max-width caps intrinsic width — ellipsis alone doesn't stop the
+   shrink-to-content name column from stretching to fit the full text. */
+.attributeRow {
+  display: flex;
+  gap: var(--space-1);
+  max-width: 260px;
+  font-family: var(--font-mono);
+}
+
+.attributeRow dt,
+.attributeRow dd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attributeRow dt {
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+  max-width: 65%;
+}
+
+.attributeRow dt::after {
+  content: ":";
+}
+
+.attributeRow dd {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.roleChip {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  /* Raised, not sunken: a hovered row is sunken and swallowed the chip. The
+     text takes the full text colour and the border the interactive one so the
+     letter and the chip's edge both clear contrast in either theme. */
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+  color: var(--color-text);
+}
+
+.numeric {
+  font-family: var(--font-mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.numeric .sortButton {
+  justify-content: flex-end;
+}
+
+.statValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* The phone card draws load and CPU as bars like heap and disk. */
+.cellBar {
+  display: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-bg-sunken);
+  overflow: hidden;
+}
+
+.cellBarFill {
+  display: block;
+}
+
+/* Load is high but CPU is not: threads are waiting. Small and next to the figure, the tooltip says why. */
+.waitingMark {
+  margin-left: var(--space-1);
+}
+
+/* Secondary to the load figure itself, same way .meterDetail is to .meterPercent. */
+.coreCount {
+  color: var(--color-text-faint);
+}
+
+/* Two lines, centred: the readout above, the bar below. Side by side they
+   held the column at 300-600px, and the row is 64px either way because the
+   name cell is two lines. */
+.meterCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* The table's slack: it fills a wide window and is the first thing to give
+   when it narrows, so the text columns keep their width. min-width also
+   supplies the flex basis, which is 0 for an empty div. */
+.meterTrack {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 48px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-bg-sunken);
+  overflow: hidden;
+}
+
+.meterFill {
+  height: 100%;
+  background: var(--color-accent);
+}
+
+/* These are applied alongside .meterFill, which supplies the height — on their
+   own they'd render a zero-height (invisible) bar. */
+.meterFillWarn {
+  height: 100%;
+  background: var(--color-yellow);
+}
+
+.meterFillDanger {
+  height: 100%;
+  background: var(--color-red);
+}
+
+.textWarn {
+  color: var(--color-yellow);
+}
+
+.textDanger {
+  color: var(--color-red);
+}
+
+/* .meterPercent sets the neutral colour later in the file; the level wins. */
+.meterPercent.textWarn {
+  color: var(--color-yellow);
+}
+
+.meterPercent.textDanger {
+  color: var(--color-red);
+}
+
+/* Secondary line under the node name: IP + role chips. */
+/* Wraps rather than holding the column open: the IP and role chips set a
+   floor the cell couldn't go below. */
+.nodeMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: 3px;
+  min-width: 0;
+}
+
+.nodeIp {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+/* Percentage and figures on one line above the bar. Wraps rather than
+   setting a floor the column can't go below. */
+.meterReadout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Monospace so the figures line up down the column. Fixed width (not max-),
+   same for Heap and Disk, so both request equal space from auto layout —
+   198px fits the longest string, "999.9gb free / 999.9gb". */
+.meterDetail {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  width: 198px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The primary read of the pair, so it carries the weight and the full text
+   colour against the figures' muted one. */
+.meterPercent {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+/* The label sits on the controls' centre line, not the top of its own text box. */
+.modalToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+/* Round, sized to the icon: a manual refresh beside the interval picker, the
+   way a dashboard pairs the two. */
+.refreshIconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: 999px;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.refreshIconButton svg {
+  width: 13px;
+  height: 13px;
+}
+
+.refreshIconButton:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.refreshIconButton:disabled {
+  cursor: default;
+  color: var(--color-text-faint);
+}
+
+/* Only while a refresh is in flight; reduced-motion leaves it still, and the
+   disabled button is signal enough on its own. */
+.refreshIconButton svg[data-spinning] {
+  animation: refreshSpin 900ms linear infinite;
+}
+
+@keyframes refreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refreshIconButton svg[data-spinning] {
+    animation: none;
+  }
+}
+
+.pollSelect {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  /* Its values are "5s" to "1m"; left alone it reserves far more. */
+  width: auto;
+  min-width: 0;
+}
+
+/* Labels the Auto-refresh toolbar row (the node fact block's own matching
+   label now lives in NodeThreadPools.module.css, alongside the fact table). */
+.modalFactLabel {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+/* Uptime and version are reference values; both are repeated in the node
+   modal, which is where they remain available below this width. They are the
+   only columns that hide: Load and CPU stay at every width, since they are
+   what an operator opens this page for. Up to the top of the tablet class
+   (see breakpoints.ts). */
+@media (max-width: 1279px) {
+  /* .nodeTable to outweigh the phone block's own .nodeTable tbody td, which
+     would otherwise give these cells a display again. */
+  .secondaryColumn,
+  .nodeTable tbody td.secondaryColumn {
+    display: none;
+  }
+
+  /* Version is hidden, so Shards ends the table: its resize handle stays
+     inside, or it would stick out and give the table a few pixels of scroll. */
+  thead th:nth-last-child(2) > [role="separator"] {
+    right: 0;
+    width: 6px;
+  }
+}
+
+/* Tablet and narrower: tighter cells make room for Load and CPU beside the
+   meters, and the numeric floor drops to what the figure needs. */
+@media (max-width: 1279px) {
+  thead th,
+  tbody td {
+    padding-inline: var(--space-2);
+  }
+
+  .numericColumn {
+    min-width: 0;
+  }
+}
+
+/* Raised to 1194 (measured) for meterDetail's fixed width. width: auto here
+   too, or the column couldn't shrink. The figures stay on one line: the
+   column is ~118px at 768, so from there to 1194 the "/ total" tail goes
+   (it stays in the tooltip) rather than the text wrapping. */
+@media (max-width: 1194px) {
+  .meterDetail {
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    width: auto;
+    text-align: center;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1194px) {
+  .meterDetailTail {
+    display: none;
+  }
+}
+
+/* Phone (< 768, see breakpoints.ts): a row stops being a row. Each node is a
+   compact card: the name with its Exclude on top, then heap and disk side by
+   side, CPU and load side by side (each with a bar), then shards. Every cell
+   states its own label. The columns hidden further up stay hidden: they are
+   in the node modal. */
+@media (max-width: 767px) {
+  /* Scoped to .nodeTable, not bare tr/td: the node modal renders inside
+     .wrapper, and unscoped rules turned its memory tables into cards too. */
+  .nodeTable thead {
+    display: none;
+  }
+
+  .nodeTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  }
+
+  .nodeTable tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .nodeTable tbody td,
+  .nodeTable tbody td + td {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 0;
+    border: none;
+    padding: var(--space-0-5) 0;
+    text-align: left;
+  }
+
+  /* .meterColumn's 22% is a table-layout percentage, meaningless once a row
+     becomes a card; it needs the class selector to win over it. */
+  .meterColumn {
+    width: auto;
+  }
+
+  .nodeTable td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    font-weight: var(--weight-medium);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-caps);
+    color: var(--color-text-muted);
+  }
+
+  /* Heap and disk first, then CPU and load: the four figures of a card in a 2 x 2 block. */
+  .wrapper tbody td:first-child {
+    grid-column: 1 / -1;
+    order: 0;
+    max-width: none;
+    padding-bottom: var(--space-1);
+  }
+
+  .nodeTable td:first-child::before {
+    content: none;
+  }
+
+  .meterColumn {
+    order: 1;
+  }
+
+  .statCell {
+    order: 2;
+  }
+
+  .nodeTable td.numeric {
+    text-align: left;
+  }
+
+  .cellBar {
+    display: block;
+  }
+
+  .statValue {
+    font-size: var(--text-base);
+    font-weight: var(--weight-bold);
+  }
+
+  /* Shards is a footnote of the card, one line. */
+  .nodeTable td[data-label="Load"] {
+    order: 3;
+  }
+
+  .nodeTable td[data-label="Shards"] {
+    order: 4;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  /* Name, badges and the exclude button keep one row, the name giving way;
+     when even that does not fit, the badges drop under the name. */
+  .nodeNameRow {
+    align-items: flex-start;
+  }
+
+  .nodeIdent {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .nodeNameWrap {
+    max-width: 100%;
+  }
+
+  .nodeNameButton {
+    min-height: 40px;
+  }
+
+  .excludeButton,
+  .includeButton {
+    min-height: 40px;
+    padding-inline: var(--space-3);
+  }
+
+  .rolePill,
+  .orderDirection,
+  .orderSelect,
+  .pollSelect {
+    min-height: 40px;
+  }
+
+  .refreshIconButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .rolePill {
+    min-width: 40px;
+  }
+
+  .attributesDetails summary {
+    padding-block: 10px;
+  }
+
+  .orderDirection {
+    min-width: 40px;
+  }
+
+  .orderGroup,
+  .orderLabel {
+    width: 100%;
+  }
+
+  .orderSelect {
+    flex: 1;
+  }
+
+  /* One line each: the readout (percent, figures) above its bar, left-aligned like the CPU and load figures. */
+  .meterCell {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .meterReadout {
+    justify-content: flex-start;
+  }
+
+  .meterDetail {
+    text-align: left;
+    /* Half a card is 162px at 390: the longest figures fit on one line only at this size. */
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+
+  .meterTrack {
+    min-width: 0;
+  }
+}

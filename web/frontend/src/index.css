@@ -1,0 +1,114 @@
+@import "./styles/tokens.css";
+
+/* Embedded in the binary rather than fetched from Google Fonts: the target
+   cluster may have no egress, where the CDN request stalls and falls back to
+   system faces — different metrics, and the shard matrix's mono columns depend
+   on these. Latin only; the UI has no cyrillic or latin-ext text, and its
+   arrows and checks fall outside both faces anyway. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-600-latin.woff2") format("woff2");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-bg-sunken);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Tooltips are drawn by TooltipLayer from data-tooltip (with data-tooltip-pos
+   and data-tooltip-align as placement hints). position: relative stays because
+   components were laid out with it while tooltips were pseudo-elements. */
+[data-tooltip] {
+  position: relative;
+}
+
+/* Disabled buttons that carry a tooltip are dimmed by their own colours, not
+   opacity; every such button already looks this way. */
+[data-tooltip]:disabled {
+  opacity: 1;
+}
+
+/* The shard chip a context menu was opened from (ShardContextMenu). */
+[data-menu-source] {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}

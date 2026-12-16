@@ -1,0 +1,138 @@
+.message {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.typedConfirm {
+  margin-top: var(--space-4);
+}
+
+.typedConfirmLabel {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.typedConfirmTargetRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+/* A long hyphenated index/snapshot name has no normal word boundary, so it
+   held the row open past the dialog's width instead of wrapping. */
+.typedConfirmTarget {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.copyIconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.copyIconButton:hover {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.typedConfirmInput {
+  display: block;
+  width: 100%;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text);
+  padding: 6px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  font-family: var(--font-mono);
+}
+
+.typedConfirmInput:focus {
+  outline: none;
+  border-color: var(--color-accent-strong);
+}
+
+.cancelButton,
+.confirmButton,
+.dangerButton {
+  padding: 6px var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--color-border-interactive);
+}
+
+.cancelButton {
+  background: var(--color-bg-sunken);
+  color: var(--color-text);
+}
+
+.cancelButton:hover:not(:disabled) {
+  border-color: var(--color-text-faint);
+}
+
+.confirmButton {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg-sunken);
+  font-weight: 600;
+}
+
+.dangerButton {
+  background: var(--color-red);
+  border-color: var(--color-red);
+  color: var(--color-bg-sunken);
+  font-weight: 600;
+}
+
+.confirmButton:hover:not(:disabled),
+.dangerButton:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.cancelButton:disabled,
+.confirmButton:disabled,
+.dangerButton:disabled {
+  cursor: not-allowed;
+  background: var(--color-bg-sunken);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+@media (max-width: 767px) {
+  .typedConfirmInput,
+  .cancelButton,
+  .confirmButton,
+  .dangerButton {
+    min-height: 40px;
+  }
+
+  .copyIconButton {
+    width: 40px;
+    height: 40px;
+  }
+}

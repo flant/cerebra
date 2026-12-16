@@ -1,0 +1,25 @@
+# Private development stack and local configuration
+/local/
+/config.yaml
+/config.yml
+.env
+.env.*
+!.env.example
+secrets.env
+secret-values*.yaml
+*.key
+*.p12
+*.pfx
+
+# Editor settings
+.idea/
+.vscode/
+
+# Build output
+/cerebra
+/out/
+/.helm/charts/
+
+# Generated files
+__pycache__/
+.DS_Store
