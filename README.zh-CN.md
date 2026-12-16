@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/flant/cerebra/releases/latest"><img src="https://img.shields.io/github/v/release/flant/cerebra?label=release" alt="最新版本"></a>
   <a href="https://github.com/flant/cerebra/pkgs/container/cerebra"><img src="https://img.shields.io/badge/container-ghcr.io-2496ED?logo=docker&logoColor=white" alt="容器镜像"></a>
-  <a href=".helm/README.md"><img src="https://img.shields.io/badge/helm-OCI%20chart-0F1689?logo=helm&logoColor=white" alt="Helm Chart"></a>
+  <a href="https://artifacthub.io/packages/helm/cerebra/cerebra"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/cerebra" alt="Artifact Hub"></a>
   <img src="https://img.shields.io/badge/OpenSearch-2%20%7C%203-005EB8" alt="OpenSearch 2 与 3">
   <img src="https://img.shields.io/badge/Elasticsearch-8%20%7C%209-005571" alt="Elasticsearch 8 与 9">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/flant/cerebra" alt="Apache-2.0 许可证"></a>
@@ -55,12 +55,17 @@ auth:
     cookieSecure: false # 仅限本地 HTTP；生产环境 HTTPS 下请保持 true
 ```
 
-生成会话签名密钥与 `admin` 的 bcrypt 密码哈希，然后启动容器：
+为 `admin` 账号交互式生成 bcrypt 密码哈希（无需安装额外工具）：
+
+```sh
+docker run --rm -it ghcr.io/flant/cerebra:latest hash-password
+```
+
+导出会话签名密钥和上一步输出的哈希（请保留单引号，避免 Shell 展开哈希中的 `$` 符号），然后启动容器：
 
 ```sh
 export CEREBRA_AUTH_SESSION_SECRET=$(openssl rand -base64 32)
-export CEREBRA_AUTH_BASIC_USERS=$(printf '[{"username":"admin","passwordHash":"%s"}]' \
-  "$(htpasswd -nBC 12 admin | cut -d: -f2)")
+export CEREBRA_AUTH_BASIC_USERS='[{"username":"admin","passwordHash":"<bcrypt-hash>"}]'
 
 docker run --rm -p 127.0.0.1:5173:5173 \
   -v "$PWD/config.yaml:/etc/cerebra/config.yaml:ro" \
@@ -89,6 +94,7 @@ helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
 
 ```sh
 tar -xzf cerebra-*-linux-amd64.tar.gz
+./cerebra hash-password
 ./cerebra -config config.yaml
 ```
 

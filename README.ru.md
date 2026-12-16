@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/flant/cerebra/releases/latest"><img src="https://img.shields.io/github/v/release/flant/cerebra?label=release" alt="Последний релиз"></a>
   <a href="https://github.com/flant/cerebra/pkgs/container/cerebra"><img src="https://img.shields.io/badge/container-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Образ контейнера"></a>
-  <a href=".helm/README.md"><img src="https://img.shields.io/badge/helm-OCI%20chart-0F1689?logo=helm&logoColor=white" alt="Helm-чарт"></a>
+  <a href="https://artifacthub.io/packages/helm/cerebra/cerebra"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/cerebra" alt="Artifact Hub"></a>
   <img src="https://img.shields.io/badge/OpenSearch-2%20%7C%203-005EB8" alt="OpenSearch 2 и 3">
   <img src="https://img.shields.io/badge/Elasticsearch-8%20%7C%209-005571" alt="Elasticsearch 8 и 9">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/flant/cerebra" alt="Лицензия Apache-2.0"></a>
@@ -55,12 +55,17 @@ auth:
     cookieSecure: false # только для локального HTTP; за HTTPS оставляем true
 ```
 
-Генерируем ключ подписи сессий, bcrypt-хэш для учётной записи `admin` и запускаем контейнер:
+Генерируем bcrypt-хэш пароля для учётной записи `admin` (команда запросит пароль интерактивно, сторонние утилиты не нужны):
+
+```sh
+docker run --rm -it ghcr.io/flant/cerebra:latest hash-password
+```
+
+Экспортируем ключ подписи сессий и полученный хэш (оставляем одинарные кавычки, чтобы оболочка не раскрывала знаки `$` внутри хэша), после чего запускаем контейнер:
 
 ```sh
 export CEREBRA_AUTH_SESSION_SECRET=$(openssl rand -base64 32)
-export CEREBRA_AUTH_BASIC_USERS=$(printf '[{"username":"admin","passwordHash":"%s"}]' \
-  "$(htpasswd -nBC 12 admin | cut -d: -f2)")
+export CEREBRA_AUTH_BASIC_USERS='[{"username":"admin","passwordHash":"<bcrypt-хэш>"}]'
 
 docker run --rm -p 127.0.0.1:5173:5173 \
   -v "$PWD/config.yaml:/etc/cerebra/config.yaml:ro" \
@@ -89,6 +94,7 @@ helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
 
 ```sh
 tar -xzf cerebra-*-linux-amd64.tar.gz
+./cerebra hash-password
 ./cerebra -config config.yaml
 ```
 

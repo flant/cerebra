@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/flant/cerebra/releases/latest"><img src="https://img.shields.io/github/v/release/flant/cerebra?label=release" alt="Latest release"></a>
   <a href="https://github.com/flant/cerebra/pkgs/container/cerebra"><img src="https://img.shields.io/badge/container-ghcr.io-2496ED?logo=docker&logoColor=white" alt="Container image"></a>
-  <a href=".helm/README.md"><img src="https://img.shields.io/badge/helm-OCI%20chart-0F1689?logo=helm&logoColor=white" alt="Helm chart"></a>
+  <a href="https://artifacthub.io/packages/helm/cerebra/cerebra"><img src="https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/cerebra" alt="Artifact Hub"></a>
   <img src="https://img.shields.io/badge/OpenSearch-2%20%7C%203-005EB8" alt="OpenSearch 2 and 3">
   <img src="https://img.shields.io/badge/Elasticsearch-8%20%7C%209-005571" alt="Elasticsearch 8 and 9">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/flant/cerebra" alt="Apache-2.0 License"></a>
@@ -55,12 +55,17 @@ auth:
     cookieSecure: false # local HTTP only; keep true behind HTTPS
 ```
 
-Generate a session signing key and a bcrypt password hash for `admin`, then start the container:
+Generate a bcrypt password hash for `admin` (prompts interactively, no extra tools required):
+
+```sh
+docker run --rm -it ghcr.io/flant/cerebra:latest hash-password
+```
+
+Export a session signing key and the printed hash (keep single quotes so `$` inside the hash is not expanded), then start the container:
 
 ```sh
 export CEREBRA_AUTH_SESSION_SECRET=$(openssl rand -base64 32)
-export CEREBRA_AUTH_BASIC_USERS=$(printf '[{"username":"admin","passwordHash":"%s"}]' \
-  "$(htpasswd -nBC 12 admin | cut -d: -f2)")
+export CEREBRA_AUTH_BASIC_USERS='[{"username":"admin","passwordHash":"<bcrypt-hash>"}]'
 
 docker run --rm -p 127.0.0.1:5173:5173 \
   -v "$PWD/config.yaml:/etc/cerebra/config.yaml:ro" \
@@ -89,6 +94,7 @@ Download the archive for `linux` or `darwin` (`amd64` / `arm64`) from [GitHub Re
 
 ```sh
 tar -xzf cerebra-*-linux-amd64.tar.gz
+./cerebra hash-password
 ./cerebra -config config.yaml
 ```
 
