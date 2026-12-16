@@ -4,7 +4,7 @@ Cerebra checks two sets of credentials. The person signs in to Cerebra. Cerebra 
 
 ## Local accounts
 
-Basic sign-in uses a username and password form. Run `htpasswd -nBC 12 operator` and enter the password twice. The `htpasswd` utility comes with Apache HTTP Server tools (`apache2-utils` on Debian and Ubuntu). Store only the hash after `operator:`, including the leading dollar sign. Never store the plaintext password in `passwordHash`.
+Basic sign-in uses a username and password form. Generate a bcrypt hash with `cerebra hash-password` (or `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password`); `htpasswd -nBC 12 operator` also works if you copy only the hash after `operator:`, including the leading dollar sign. Never store the plaintext password in `passwordHash`.
 
 The [demo configuration](examples/demo.yaml) maps `operator` to `viewer`. Its [launcher](examples/start.py) passes a JSON array in `CEREBRA_AUTH_BASIC_USERS` and a separate random `CEREBRA_AUTH_SESSION_SECRET`. For a permanent installation, supply those secrets through your deployment system. The equivalent YAML fields are `auth.basicUsers` and `auth.session.secret`.
 

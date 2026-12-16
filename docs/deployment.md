@@ -4,10 +4,10 @@ For a disposable local stack, follow the [quick start](quickstart.md). For an ex
 
 ## Run a container
 
-From the repository root, build the runtime stage of the [Dockerfile](../Dockerfile). The image contains a static Linux binary and the bundled UI. It runs as UID 65532 and expects the configuration file at `/etc/cerebra/config.yaml`.
+Pull the published multi-platform image from GitHub Container Registry (`linux/amd64` and `linux/arm64`). The image contains a static Linux binary and the bundled UI, runs as UID 65532, and expects the configuration file at `/etc/cerebra/config.yaml`. To build from source instead, see [development](development.md#build-the-binary).
 
 ```sh
-docker buildx build --load -t cerebra:local .
+docker pull ghcr.io/flant/cerebra:0.1.1
 ```
 
 Copy the [multi-cluster example](examples/multi-cluster.yaml) outside the checkout. The command keeps any existing configuration.
@@ -42,7 +42,7 @@ Stop the [local demo](quickstart.md#stop-and-remove-the-demo) first if it owns t
 docker run -d --name cerebra --read-only --cap-drop ALL \
   --env-file "$CEREBRA_DIR/secrets.env" \
   --mount "type=bind,src=$CEREBRA_DIR/config.yaml,dst=/etc/cerebra/config.yaml,readonly" \
-  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 cerebra:local
+  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 ghcr.io/flant/cerebra:0.1.1
 curl --retry 10 --retry-delay 1 --retry-all-errors --max-time 3 \
   -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/healthz
 ```
@@ -53,7 +53,7 @@ Terminate TLS at the proxy, route the entire origin to port 5173 and preserve th
 
 ## Deploy with Helm
 
-Use the chart in the checkout with Helm 3. The [example values](examples/helm-values.yaml) define two replicas, a TLS ingress and a read-only local account mapping. Choose a reachable image in your registry using `image.repository` and `image.tag` if the [chart default](../.helm/Chart.yaml) is unavailable.
+Use the published OCI chart with Helm 3 (or pass the local `.helm` directory from a checkout). The [example values](examples/helm-values.yaml) define two replicas, a TLS ingress and a read-only local account mapping. Choose a reachable image in your registry using `image.repository` and `image.tag` if the [chart default](../.helm/Chart.yaml) is unavailable.
 
 1. Save a private copy of the example as `$HOME/.config/cerebra/values.yaml` outside the repository. Replace the ingress and backend hostnames. Create the `cerebra` namespace or use an existing one.
 2. Provide a TLS Secret named `cerebra-tls` in that namespace, or set `ingress.clusterIssuer` when cert-manager and a suitable ClusterIssuer are available. With `nameOverride`, the Secret name becomes `<name>-tls`.
@@ -63,18 +63,19 @@ Use the chart in the checkout with Helm 3. The [example values](examples/helm-va
 kubectl -n cerebra create secret generic search-ca --from-file=ca.crt=./ca.crt
 ```
 
-4. In the same `values.yaml`, replace `changeme-signing-key` with the output of `openssl rand -base64 32`. Run `htpasswd -nBC 12 operator` and copy only the hash after `operator:` into `auth.basicUsers[0].passwordHash`. Fill in `auth.hostCredentials.search` or omit `hostCredentials` for anonymous backend access. See the [complete chart example](../.helm/README.md#install).
+4. In the same `values.yaml`, replace `changeme-signing-key` with the output of `openssl rand -base64 32`. Run `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password` (or `cerebra hash-password`) and paste the bcrypt hash into `auth.basicUsers[0].passwordHash`. Fill in `auth.hostCredentials.search` or omit `hostCredentials` for anonymous backend access. See the [complete chart example](../.helm/README.md#install).
 5. Restrict access to `values.yaml`, Helm release records and rendered manifests. The following command checks the chart locally and discards the output to keep credentials out of the terminal.
 
 ```sh
 VALUES="$HOME/.config/cerebra/values.yaml"
-helm template cerebra .helm -n cerebra -f "$VALUES" >/dev/null
+helm template cerebra oci://ghcr.io/flant/charts/cerebra --version 0.1.1 -n cerebra -f "$VALUES" >/dev/null
 ```
 
 6. After checking the target Kubernetes context and namespace, install or upgrade the release in the same shell.
 
 ```sh
-helm upgrade --install cerebra .helm -n cerebra -f "$VALUES" --wait
+helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
+  --version 0.1.1 -n cerebra -f "$VALUES" --wait
 kubectl -n cerebra rollout status deployment/cerebra
 ```
 
