@@ -44,13 +44,24 @@ class ReleaseHistory(unittest.TestCase):
         self.assertEqual(previous_release.previous_tag("v1.20.0", releases, tags), "v1.10.0")
         self.assertEqual(previous_release.previous_tag("v1.20.0", releases, set()), "")
 
+    def test_release_flags_for_latest_and_backports(self):
+        self.assertEqual(previous_release.release_flags("v0.1.0", []), (True, True))
+        releases = [
+            published("v0.1.0"), published("v0.2.0"),
+            published("v0.3.0", draft=True), published("v0.4.0", prerelease=True),
+            published("chart-v9.9.9"),
+        ]
+        self.assertEqual(previous_release.release_flags("v0.2.1", releases), (True, True))
+        self.assertEqual(previous_release.release_flags("v0.1.1", releases), (False, True))
+        self.assertEqual(previous_release.release_flags("v0.1.0", releases + [published("v0.1.2")]), (False, False))
+
     @patch("previous_release.subprocess.check_output")
     def test_previous_release_on_another_page(self, command):
         command.side_effect = [json.dumps([[published("v2.0.0")], [published("chart-v1.0.0")]]),
                                "chart-v1.0.0\nv2.0.0\n"]
         with redirect_stdout(StringIO()) as output:
             previous_release.main("chart-v1.0.1")
-        self.assertEqual(output.getvalue(), "PREVIOUS_TAG=chart-v1.0.0\n")
+        self.assertEqual(output.getvalue(), "PREVIOUS_TAG=chart-v1.0.0\nIS_LATEST=true\nIS_LATEST_MINOR=true\n")
         self.assertIn("--paginate", command.call_args_list[0].args[0])
 
 

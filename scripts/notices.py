@@ -1,4 +1,4 @@
-"""Collect upstream license texts for the Linux binaries and their embedded UI."""
+"""Collect upstream license texts for the shipped binaries and their embedded UI."""
 
 import json
 import os
@@ -38,18 +38,19 @@ def go_notices():
         "{{.Module.Path}} {{.Module.Version}} {{.Module.Dir}} {{.ImportPath}} {{.Dir}}"
         "{{end}}{{end}}"
     )
-    for arch in ("amd64", "arm64"):
-        lines = subprocess.check_output([
-            "go", "list", "-mod=readonly", "-overlay=scripts/go-checks.json", "-deps",
-            "-f", fields,
-            "./cmd/cerebra",
-        ], text=True, env=dict(os.environ, GOOS="linux", GOARCH=arch, CGO_ENABLED="0"))
-        for line in lines.splitlines():
-            if line:
-                name, version, directory, package, source = line.split()
-                modules[f"{name} {version}"] = Path(directory)
-                if name != package:
-                    packages[f"{package} {version}"] = Path(source)
+    for goos in ("linux", "darwin"):
+        for arch in ("amd64", "arm64"):
+            lines = subprocess.check_output([
+                "go", "list", "-mod=readonly", "-overlay=scripts/go-checks.json", "-deps",
+                "-f", fields,
+                "./cmd/cerebra",
+            ], text=True, env=dict(os.environ, GOOS=goos, GOARCH=arch, CGO_ENABLED="0"))
+            for line in lines.splitlines():
+                if line:
+                    name, version, directory, package, source = line.split()
+                    modules[f"{name} {version}"] = Path(directory)
+                    if name != package:
+                        packages[f"{package} {version}"] = Path(source)
     for label, directory in sorted(modules.items()):
         collect(label, directory)
     # Some packages, including go-jose/json, carry their own license.
