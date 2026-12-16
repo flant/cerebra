@@ -1,0 +1,17 @@
+# Disposable Compose test accounts. The session key is generated per run.
+host: 127.0.0.1
+hosts:
+  - name: dev
+    url: https://opensearch:9200
+    caCertFile: /etc/cerebra/ca/root-ca.pem
+    auth:
+      username: admin
+      password: Cerebra-CI-Only!42
+    roleMapping:
+      basicUsers: {admin: admin}
+auth:
+  session:
+    cookieSecure: false
+  basicUsers:
+    - username: admin
+      passwordHash: "$2a$10$DxW7f7cppOTa62fIzzFbUuTbSp8qifCHx3z7qrH7dK.JamniuJKVi"

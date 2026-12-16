@@ -1,0 +1,57 @@
+# Disposable TLS cluster for the cluster tests. No host ports or persistent data.
+x-node: &node
+  image: opensearchproject/opensearch:${OPENSEARCH_VERSION:-3.10.1}
+  environment: &opensearch-env
+    discovery.seed_hosts: opensearch-1,opensearch-2,opensearch-3
+    cluster.initial_cluster_manager_nodes: opensearch-1,opensearch-2,opensearch-3
+    cluster.name: cerebra-dev-cluster
+    OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m -XX:ActiveProcessorCount=2
+    bootstrap.memory_lock: "true"
+    OPENSEARCH_INITIAL_ADMIN_PASSWORD: Cerebra-CI-Only!42
+    plugins.security.ssl.transport.pemcert_filepath: certs/node.pem
+    plugins.security.ssl.transport.pemkey_filepath: certs/node-key.pem
+    plugins.security.ssl.transport.pemtrustedcas_filepath: certs/root-ca.pem
+    plugins.security.ssl.http.enabled: "true"
+    plugins.security.ssl.http.pemcert_filepath: certs/node.pem
+    plugins.security.ssl.http.pemkey_filepath: certs/node-key.pem
+    plugins.security.ssl.http.pemtrustedcas_filepath: certs/root-ca.pem
+    plugins.security.allow_default_init_securityindex: "true"
+    plugins.security.authcz.admin_dn: '["CN=cerebra-dev-admin,O=cerebra-dev,L=Test,ST=Test,C=US"]'
+    plugins.security.nodes_dn: '["CN=opensearch,O=cerebra-dev,L=Test,ST=Test,C=US"]'
+  ulimits:
+    memlock:
+      soft: -1
+      hard: -1
+  networks:
+    cerebra:
+      aliases: [opensearch]
+  # Isolate shard allocation from the runner disk usage.
+  volumes:
+    - type: tmpfs
+      target: /usr/share/opensearch/data
+      tmpfs:
+        size: 536870912
+        mode: 01777
+    - ${CI_CERTS:?run make cluster-test}:/usr/share/opensearch/config/certs:ro
+    - ./internal_users.yml:/usr/share/opensearch/config/opensearch-security/internal_users.yml:ro
+
+services:
+  opensearch-1:
+    <<: *node
+    environment:
+      <<: *opensearch-env
+      node.name: opensearch-1
+  opensearch-2:
+    <<: *node
+    environment:
+      <<: *opensearch-env
+      node.name: opensearch-2
+  opensearch-3:
+    <<: *node
+    environment:
+      <<: *opensearch-env
+      node.name: opensearch-3
+
+networks:
+  cerebra:
+    internal: true

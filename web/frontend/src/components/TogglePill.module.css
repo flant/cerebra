@@ -1,0 +1,91 @@
+.pill,
+.pillActive {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  /* One weight for every state: a bolder active pill is wider and shifts
+     whatever follows it when toggled. */
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pill {
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-muted);
+}
+
+.pill:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.pillActive {
+  background: var(--color-accent-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.pill:disabled,
+.pillActive:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-faint);
+  border-color: var(--color-border-subtle);
+}
+
+/* List variant: full-width rows for a scrolling list of names, where a pill
+   per line would ragged-edge and cost the width the names need. */
+.row,
+.rowActive {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--color-text);
+}
+
+.row:hover {
+  background: var(--color-bg-sunken);
+}
+
+.rowActive {
+  background: var(--color-accent-bg);
+  border: 1px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+/* Marks a selected row without a checkbox: the glyph keeps its column at both
+   states, so the label never shifts when the row is toggled. */
+.rowMark {
+  flex: 0 0 auto;
+  width: 12px;
+  font-family: var(--font-mono);
+  color: var(--color-accent-strong);
+}
+
+@media (max-width: 767px) {
+  .pill,
+  .pillActive {
+    min-height: 40px;
+  }
+
+  .row,
+  .rowActive {
+    min-height: 40px;
+  }
+}

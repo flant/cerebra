@@ -1,0 +1,66 @@
+/* Straddles the header's right border. Hovering the header row shows every
+   handle as a faint line, so the columns read as resizable; the handle under
+   the pointer or in focus turns accent. The attribute in the selector outranks
+   the global [data-tooltip] rule, which would otherwise make it position:
+   relative. */
+.handle[data-tooltip] {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  width: 9px;
+  height: 100%;
+  z-index: 3;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* The last column's edge is the table's: kept inside it, so the handle never
+   widens the scroll area. */
+th:last-child > .handle[data-tooltip] {
+  right: 0;
+  width: 6px;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 3px;
+  width: 3px;
+  border-radius: 2px;
+  background: transparent;
+}
+
+thead:hover .handle::after {
+  background: var(--color-border-interactive);
+}
+
+thead .handle:hover::after,
+.handle:focus-visible::after {
+  background: var(--color-accent);
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+/* Touch screens have no hover: every handle shows as a faint line, and a
+   finger gets a wider strip to grab. */
+@media (hover: none) {
+  .handle::after {
+    background: var(--color-border-interactive);
+  }
+}
+
+@media (pointer: coarse) {
+  .handle[data-tooltip] {
+    right: -9px;
+    width: 17px;
+  }
+
+  th:last-child > .handle[data-tooltip] {
+    right: 0;
+    width: 12px;
+  }
+}

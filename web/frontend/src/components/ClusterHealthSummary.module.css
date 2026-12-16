@@ -1,0 +1,189 @@
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.identityTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Stepped down relative to the health badge: the cluster name is already in
+   the top bar's selector, while the health status appears nowhere else and
+   is what the page is opened to read. */
+/* The card's subject: at --text-base in muted it read as a caption. */
+.clusterName {
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A <button> that reads as a link: it opens a dialog rather than navigating,
+   but nothing about that should change how it looks. */
+.settingsLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-accent-strong);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.settingsLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.retryButton {
+  align-self: flex-start;
+  margin-top: var(--space-0-5);
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-family: inherit;
+  padding: 3px var(--space-2);
+  cursor: pointer;
+}
+
+.retryButton:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+}
+
+.retryButton:disabled {
+  cursor: not-allowed;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-faint);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+  min-width: 60px;
+}
+
+.statButton {
+  background: none;
+  border: none;
+  padding: 2px var(--space-2);
+  margin: -2px calc(var(--space-2) * -1);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.statButton:hover {
+  background: var(--color-bg-sunken);
+}
+
+.statValue {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  line-height: var(--leading-lg);
+  font-weight: 600;
+  /* A grouped number like "532 244" would otherwise wrap at its separator. */
+  white-space: nowrap;
+}
+
+/* Reference figures keep the primary tier's typography on purpose: shrinking
+   them pulled line-height down too, so the two groups' labels lost their
+   shared baseline. Rank is carried by colour and the rule below instead —
+   devices that don't disturb the row's alignment. */
+.statSecondary .statValue {
+  color: var(--color-text-muted);
+}
+
+.statGroupStart {
+  border-left: 1px solid var(--color-border);
+  padding-left: var(--space-6);
+  margin-left: var(--space-2);
+}
+
+.statValueWarn {
+  color: var(--color-yellow);
+}
+
+.statLabel {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 960px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4) var(--space-5);
+  }
+
+  /* The rule between the tiers only reads as a divider on one row; wrapped
+     into a grid it is a stray bar before the first reference figure. */
+  .statGroupStart {
+    border-left: none;
+    padding-left: 0;
+    margin-left: 0;
+  }
+}
+
+/* Two columns on a phone: the values cannot wrap, and a third column left the
+   widest of them (the document count) clipped to a different number. */
+@media (max-width: 767px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .stat {
+    min-width: 0;
+  }
+
+  .settingsLink,
+  .retryButton {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,74 @@
+.downloadButtons {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.downloadButton {
+  background: none;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-family: inherit;
+  padding: 3px var(--space-2);
+  cursor: pointer;
+}
+
+.downloadButton:hover {
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-strong);
+}
+
+.list {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: var(--space-3);
+  padding: 5px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.rowNoIndex {
+  grid-template-columns: 60px 1fr;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowHeader {
+  position: sticky;
+  top: 0;
+  background: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+}
+
+.indexCell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reasonCell {
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

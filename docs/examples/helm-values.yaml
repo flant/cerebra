@@ -1,0 +1,29 @@
+# Copy to a private values.yaml outside the repository and replace the example hosts and credentials.
+replicaCount: 2
+ingress:
+  host: console.example.org
+hosts:
+  - name: search
+    url: https://search.example.org:9200
+    caCertFile: /etc/search-ca/ca.crt
+    roleMapping:
+      basicUsers:
+        operator: viewer
+auth:
+  session:
+    secret: "changeme-signing-key"
+  basicUsers:
+    - username: operator
+      passwordHash: "<bcrypt hash>"
+  hostCredentials:
+    search:
+      username: "<backend account>"
+      password: "<backend password>"
+extraVolumes:
+  - name: search-ca
+    secret:
+      secretName: search-ca
+extraVolumeMounts:
+  - name: search-ca
+    mountPath: /etc/search-ca
+    readOnly: true

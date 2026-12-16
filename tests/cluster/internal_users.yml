@@ -1,0 +1,11 @@
+# Disposable admin account for the isolated CI cluster.
+_meta:
+  type: "internalusers"
+  config_version: 2
+
+admin:
+  hash: "$2a$10$DxW7f7cppOTa62fIzzFbUuTbSp8qifCHx3z7qrH7dK.JamniuJKVi"
+  reserved: true
+  backend_roles:
+    - "admin"
+  description: "Cerebra CI admin"

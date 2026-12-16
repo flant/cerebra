@@ -1,0 +1,256 @@
+/* No own padding: Modal's .body already supplies it. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.section + .section {
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-4);
+}
+
+/* The toggle sits right after the section label, not pushed right, so the two
+   read as one unit ("Thread pools [Show all]"). */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.sectionLabel {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+/* Labels the Node fact block's cells (CPU, Load, Heap...) - the value next
+   to each one reuses .poolName's own mono styling. */
+.modalFactLabel {
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+}
+
+.toggleButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--color-accent-strong);
+  cursor: pointer;
+}
+
+.toggleButton:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.toggleButton:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-faint);
+}
+
+.note {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text-faint);
+}
+
+.noteError {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-red);
+}
+
+/* Its own horizontal scroll so a narrow modal clips nothing. */
+.tableScroll {
+  overflow-x: auto;
+}
+
+/* width: auto, not 100%, so the table shrinks to its ~7 narrow columns: full
+   width left most of each cell empty and the column rules barely visible. */
+.table {
+  width: auto;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  border-collapse: collapse;
+}
+
+.table thead th {
+  text-align: left;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.table thead th + th,
+.table tbody td + td {
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.table tbody td {
+  padding: 3px var(--space-3);
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-family: var(--font-mono);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.poolName {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+  /* Without this a long name (in_flight_requests) could wrap across lines. */
+  white-space: nowrap;
+}
+
+/* Two rows of four, each fact its own column - not a <table>, whose shared
+   grid would widen every column to the widest cell across both rows. */
+.nodeFactsRow {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.nodeFactsRow + .nodeFactsRow {
+  margin-top: var(--space-2);
+}
+
+.nodeFact {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Thread pools only: some OpenSearch plugin pool names run past 40
+   characters - capped at p90 (28ch ≈ 310px), full name in data-tooltip. */
+.poolNameCell {
+  max-width: 310px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.numeric {
+  text-align: right;
+}
+
+/* A pool with a non-empty queue or any rejection is the point of this view,
+   so it reads at a glance rather than after scanning every row. */
+.rowQueued {
+  background: var(--color-yellow-bg);
+}
+
+.rowRejected {
+  background: var(--color-red-bg);
+}
+
+/* nowrap: JVM heap and Circuit breakers stay on one row. Each block keeps its
+   content's width - stretched, they gave the dialog nothing to shrink to. */
+.memoryGrid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+  margin-top: var(--space-5);
+}
+
+.memoryBlock {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Takes the row's width without adding to it, so a long node fact can't widen
+   the dialog past what the tables below need. */
+.nodeBlock {
+  width: 0;
+  min-width: 100%;
+}
+
+.memoryBlockLabel {
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.trippedMark {
+  color: var(--color-red);
+}
+
+.skeletonBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Phone class (below 768px, see styles/breakpoints.ts): full width, not
+   fit-content, which broke a "577.4mb / 972.8mb" pair across lines. */
+@media (max-width: 767px) {
+  /* Reaches the 40px touch target without moving the text it labels. */
+  .toggleButton {
+    padding-block: 12px;
+  }
+
+  .memoryGrid {
+    display: block;
+  }
+
+  .memoryBlock {
+    width: 100%;
+  }
+
+  .memoryBlock + .memoryBlock {
+    margin-top: var(--space-5);
+  }
+
+  /* 4 facts side by side would otherwise squeeze "free / 4.0tb" etc. into a
+     narrow column on a phone-width screen. */
+  .nodeFactsRow {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  /* Memory tables only: the pool table keeps its width and scrolls, since
+     squeezed to the screen its 7 columns break names mid-word. */
+  .memoryBlock .table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  /* The value needs the rest of the row to stay on one line. Pool names carry
+     no <wbr> hints (see .poolName), so anywhere is the only fallback. */
+  .memoryBlock .poolName {
+    width: 42%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* No nowrap here: a breaker's "202.3mb / 972.8mb (21%)" is wider than the
+     screen and pushed the whole dialog sideways. It wraps between its parts. */
+  .memoryBlock .numeric {
+    overflow-wrap: anywhere;
+  }
+
+  .memoryBlock .table tbody td {
+    padding-inline: var(--space-2);
+  }
+}

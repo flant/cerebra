@@ -1,0 +1,34 @@
+/* Block-level on purpose: an inline-flex box is atomic and would stop the
+   parent button's underline from reaching the name. fit-content keeps it
+   hugging its text, max-width lets it give the width back. */
+.root {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  white-space: pre;
+}
+
+.head {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Never shrinks for the head's sake, but is capped at the box so that a
+   container narrower than the tail itself cuts the tail rather than spilling
+   into its neighbour. */
+.tail {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A 150px matrix column beside a date left the head two letters wide, and
+   every header read "ng…-2026.11.10": the tail wraps under the head when the
+   name does not fit, and the whole name stays on one line when it does. */
+.stacked {
+  flex-wrap: wrap;
+}

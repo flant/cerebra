@@ -1,0 +1,19 @@
+schema: spec-driven
+
+context: |
+  cerebra is an admin UI and proxy for Elasticsearch/OpenSearch clusters (Go backend, React SPA embedded in the
+  binary). Operators use it during incidents, and it can delete indices and snapshots and change cluster
+  settings, so security and "nothing hides an action or its result" are first-class requirements.
+  Write artifacts in English, like the rest of the repository's documentation.
+  This repository is shared beyond the team that deploys cerebra: never put client names, hosts, domains or data
+  into artifacts, fixtures or examples - use generic names.
+
+rules:
+  specs:
+    - Use one "Verification:" line per requirement before its scenarios. Name the automated checks and what they prove.
+      Reserve manual checks for external conditions and give the setup, action and expected result.
+      Identify uncovered behavior explicitly. Keep each introduction including verification within 500 characters. Move examples into scenarios.
+  design:
+    - State which viewports (from 390px phones to 2560px desktops) a UI decision was checked at.
+  tasks:
+    - Every UI task names the Playwright render/check that proves it, so the result can be reviewed from renders.

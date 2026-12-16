@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!--
+    The Cerebra mark: the "disc" variant of src/components/BrandMark.tsx.
+    Keep the two in sync by hand - this file can't import the component, and
+    the whole point of the component was that the mark stopped existing twice
+    in two drifting copies.
+
+    The pupil's three chips are green, yellow and red: the cluster health
+    states, in the order a cluster degrades through. Fixed colors, not live -
+    the mark names the subject rather than reporting a status.
+
+    prefers-color-scheme here only ever sees the OS setting; an SVG loaded as
+    an icon can't read the app's data-theme attribute, so a manual theme
+    switch won't repaint it. That's a known limit of a static icon file, and
+    the colors below are chosen to read on either background.
+  -->
+  <style>
+    .bezel, .lid { stroke: #0a6072; }
+    .disc { fill: #0a6072; }
+    .chip-green { fill: #1f6b45; }
+    .chip-yellow { fill: #7a5600; }
+    .chip-red { fill: #a32d2d; }
+    @media (prefers-color-scheme: dark) {
+      .bezel, .lid { stroke: #4fc3d9; }
+      .disc { fill: #4fc3d9; }
+      .chip-green { fill: #4caf7d; }
+      .chip-yellow { fill: #d9a441; }
+      .chip-red { fill: #d96a6a; }
+    }
+  </style>
+  <circle class="disc" cx="32" cy="32" r="26" opacity="0.14"/>
+  <circle class="bezel" cx="32" cy="32" r="26" fill="none" stroke-width="2" opacity="0.5"/>
+  <path class="lid" d="M14 32c4.5-9 10.5-14 18-14s13.5 5 18 14c-4.5 9-10.5 14-18 14s-13.5-5-18-14z"
+    fill="none" stroke-width="3.4" stroke-linejoin="round"/>
+  <rect class="chip-green" x="25" y="28.5" width="4" height="7" rx="1.3"/>
+  <rect class="chip-yellow" x="30" y="28.5" width="4" height="7" rx="1.3"/>
+  <rect class="chip-red" x="35" y="28.5" width="4" height="7" rx="1.3"/>
+</svg>

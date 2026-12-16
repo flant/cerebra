@@ -1,0 +1,68 @@
+/* Bottom-right, above every modal — an error raised from inside one has to
+   be readable without closing it. */
+.toast {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 60;
+  max-width: min(460px, calc(100vw - 2 * var(--space-5)));
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 24px var(--color-shadow);
+  animation: toast-in 140ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* A coloured edge rather than a coloured fill, so long error text stays
+   readable. */
+.error {
+  border-left: 3px solid var(--color-red);
+}
+
+.success {
+  border-left: 3px solid var(--color-accent);
+}
+
+.message {
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.dismiss {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  font-size: var(--text-md);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 var(--space-0-5);
+  flex-shrink: 0;
+}
+
+.dismiss:hover {
+  color: var(--color-text);
+}

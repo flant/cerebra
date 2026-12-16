@@ -1,0 +1,26 @@
+hosts:
+  - name: production
+    url: https://search.example.org:9200
+    roleMapping:
+      dexGroups: { operators: viewer }
+      keycloakGroups: { /platform/operators: viewer }
+      gitlabGroups: { platform/operators: viewer }
+  - name: staging
+    url: https://staging.example.org:9200
+    roleMapping:
+      keycloakGroups: { /platform/operators: template-editor }
+auth:
+  dex:
+    issuer: https://dex.example.org
+    redirectUrl: https://console.example.org/auth/callback
+  keycloak:
+    issuer: https://sso.example.org/realms/search
+    redirectUrl: https://console.example.org/auth/keycloak/callback
+  gitlab:
+    issuer: https://gitlab.example.org
+    redirectUrl: https://console.example.org/auth/gitlab/callback
+  customRoles:
+    template-editor:
+      - cluster:read
+      - index:template:read
+      - index:template:write

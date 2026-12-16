@@ -1,0 +1,29 @@
+{{- if include "cerebra.deployDexClient" . }}
+{{- $groups := dict }}
+{{- range .Values.hosts }}
+  {{- with .roleMapping }}
+    {{- range $group, $_ := .dexGroups }}
+      {{- $_ := set $groups $group true }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if .Values.auth.dex.groupRoles }}
+{{- fail "auth.dex.groupRoles was moved to hosts[].roleMapping.dexGroups" }}
+{{- end }}
+{{- if not $groups }}
+{{- fail "auth.dex with deployDexClient=true requires at least one hosts[].roleMapping.dexGroups entry" }}
+{{- end }}
+---
+apiVersion: deckhouse.io/v1alpha1
+kind: DexClient
+metadata:
+  name: {{ include "cerebra.dexClientName" . }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  redirectURIs:
+    - {{ include "cerebra.oidcRedirectUrl" (dict "host" .Values.ingress.host "provider" "dex") | quote }}
+  allowedGroups:
+    {{- range $group := keys $groups | sortAlpha }}
+    - {{ $group | quote }}
+    {{- end }}
+{{- end }}

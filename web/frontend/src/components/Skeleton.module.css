@@ -1,0 +1,42 @@
+/* Shimmer sweeps left to right over a sunken base, same base/raised pairing
+   tables already use elsewhere, so a skeleton reads as "this table, not yet
+   loaded" rather than a generic spinner. */
+@keyframes shimmer {
+  from {
+    background-position: -200px 0;
+  }
+  to {
+    background-position: 200px 0;
+  }
+}
+
+.line,
+.block {
+  display: inline-block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-sunken) 25%,
+    var(--color-border-subtle) 37%,
+    var(--color-bg-sunken) 63%
+  );
+  background-size: 400px 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.line {
+  height: 0.9em;
+  width: 100%;
+  vertical-align: middle;
+}
+
+.block {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .block {
+    animation: none;
+  }
+}

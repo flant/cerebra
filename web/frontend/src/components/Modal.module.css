@@ -1,0 +1,196 @@
+/* The native dialog is in the top layer, so no z-index is needed here: a
+   dialog opened later always stacks above one opened earlier. */
+.dialog {
+  margin: auto;
+  max-height: calc(100vh - 2 * var(--space-6));
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px var(--color-shadow);
+  overflow: hidden;
+}
+
+/* Pinned to the top and as tall as its content, up to the viewport: for
+   editors whose content height changes as you type in a filter. Centred, such
+   a dialog would jump on every keystroke; at a fixed height, a short result
+   would leave a tall empty box. */
+.dialogTop {
+  margin: var(--space-5) auto auto;
+  max-height: calc(100vh - 2 * var(--space-5));
+}
+
+.drawer {
+  margin: 0 0 0 auto;
+  height: 100vh;
+  max-height: 100vh;
+  border-radius: 0;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  animation: drawerSlideIn 160ms ease-out;
+}
+
+.drawer .body {
+  flex: 1 1 auto;
+}
+
+.drawer::backdrop {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Wide screens: index and shard details in the middle of the screen, where the
+   eye already is, instead of a drawer 2000px from the clicked row. */
+/* 92vh, not 85: a wide screen has the room, and a template with a dozen
+   mapping fields spent it scrolling inside the dialog instead. It still
+   sizes to its content - this is only the ceiling. */
+.popup {
+  --popup-height: 92vh;
+  max-height: var(--popup-height);
+}
+.popup .body {
+  flex: 1 1 auto;
+}
+
+/* Switching Form/JSON can change both content height and scrollbar presence.
+   Keep the popup centered and the toolbar and footer on the same right edge. */
+.popup[data-variant="editor"] {
+  height: var(--popup-height);
+}
+.popup[data-variant="editor"] > .body {
+  display: flex;
+  flex-direction: column;
+  scrollbar-gutter: stable;
+}
+.popup[data-variant="editor"] > .footer {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.fullscreen {
+  margin: 0;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: none;
+  border-radius: 0;
+}
+.fullscreen .body {
+  flex: 1 1 auto;
+}
+.sheet {
+  margin: auto 0 0;
+  width: 100vw;
+  max-width: 100vw;
+  max-height: 85dvh;
+  border-bottom: none;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  animation: sheetSlideUp 160ms ease-out;
+}
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+/* For a title that can wrap to several lines (a long index name): the close
+   button sits level with its first line instead of floating at the
+   midpoint of however many lines the name happens to take. */
+.headerTop {
+  align-items: flex-start;
+}
+
+.title {
+  font-family: var(--font-ui);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+}
+
+/* 40px square: a touch target, and on a phone the only way out of a full
+   screen dialog. */
+.closeButton {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  margin-block: calc(-1 * var(--space-2));
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  border-radius: var(--radius-sm);
+}
+
+.closeButton:hover {
+  color: var(--color-text);
+  background: var(--color-bg-sunken);
+}
+
+/* Only this scrolls, so the header and footer stay put. */
+/* flex-grow stays 0 so the dialog takes its content's height and margin:auto
+   can centre it. With flex: 1 the body stretched to max-height whatever the
+   content, which left short dialogs sitting well above centre. It still
+   shrinks and scrolls once the content exceeds max-height. */
+.body {
+  overflow: auto;
+  padding: var(--space-4);
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+/* A footer whose only child fills it — a diff panel rather than a row of
+   buttons — gives up its own padding and rule to that child, so the child's
+   accent border sits flush against the dialog's edge. */
+.footer:has(> [data-fills-footer]) {
+  padding: 0;
+  border-top: none;
+}

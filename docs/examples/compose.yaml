@@ -1,0 +1,35 @@
+name: cerebra-demo
+services:
+  search:
+    image: opensearchproject/opensearch:2.19.4
+    environment:
+      discovery.type: single-node
+      cluster.name: demo
+      path.repo: /tmp/cerebra-backups
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_PERFORMANCE_ANALYZER_AGENT_CLI: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m -XX:ActiveProcessorCount=2"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9200/_cluster/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+    networks: [backend]
+  cerebra:
+    build: ../..
+    depends_on:
+      search:
+        condition: service_healthy
+    environment:
+      - CEREBRA_AUTH_SESSION_SECRET
+      - CEREBRA_AUTH_BASIC_USERS
+    volumes:
+      - ./demo.yaml:/etc/cerebra/config.yaml:ro
+    ports:
+      - "127.0.0.1:5173:5173"
+      - "127.0.0.1:8081:8081"
+    networks: [backend, default]
+networks:
+  backend:
+    internal: true

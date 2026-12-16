@@ -1,0 +1,554 @@
+/* Holds the edge fade over the scroll area's right edge. */
+.scrollFrame {
+  position: relative;
+}
+
+.scrollWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  /* A classic scrollbar instead of macOS's auto-hiding overlay one: more node
+     columns off to the right must be visible without touching the table. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.scrollWrap::-webkit-scrollbar {
+  height: 10px;
+}
+
+.scrollWrap::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 5px;
+}
+
+/* Fixed layout: <colgroup> gives Index, Size and Shards their widths and the
+   node columns share the rest; the inline min-width keeps node columns from
+   collapsing, overflowing into horizontal scroll instead. */
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.edgeFade {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 11px;
+  width: 40px;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--color-bg-raised));
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--color-border-subtle);
+}
+
+.table th:last-child,
+.table td:last-child {
+  border-right: none;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.indexHeader,
+.metricHeader,
+.nodeHeader,
+.unassignedHeader {
+  background: var(--color-bg-sunken);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--color-text-muted);
+  text-align: left;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.indexHeader {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.metricHeader {
+  position: relative;
+  text-align: right;
+}
+
+.nodeHeader {
+  position: relative;
+  padding: 8px 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+
+.tableCompact .metricHeader {
+  padding: var(--space-2);
+}
+
+.tableCompact .metricCell,
+.tableCompact .metricCellMuted {
+  padding: var(--space-2);
+}
+
+.tableCompact .shardCell {
+  padding: 4px 6px;
+}
+
+.tableCompact .nodeTitle {
+  font-size: var(--text-xs);
+}
+
+
+/* Accent line + pill in the header only, keeping cells crisp and separated. */
+.nodeHeaderDanger {
+  box-shadow: inset 0 2px 0 var(--color-red);
+}
+
+.nodeHeaderWarn {
+  box-shadow: inset 0 2px 0 var(--color-yellow);
+}
+
+.stressDivider {
+  border-right: 2px solid var(--color-border-interactive) !important;
+}
+
+.stressTagDanger,
+.stressTagWarn {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stressTagDanger {
+  background: var(--color-red-bg);
+  border: 1px solid rgba(217, 106, 106, 0.35);
+  color: var(--color-red);
+}
+
+.stressTagWarn {
+  background: var(--color-yellow-bg);
+  border: 1px solid rgba(217, 164, 65, 0.35);
+  color: var(--color-yellow);
+}
+
+.unassignedHeader {
+  position: relative;
+  color: var(--color-yellow);
+}
+
+.nodeHeaderTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.nodeTitle {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  min-width: 0;
+}
+
+.diskTrack {
+  position: relative;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.diskFill,
+.diskFillWarn,
+.diskFillDanger {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.diskFill {
+  background: var(--color-accent);
+}
+
+.diskFillWarn {
+  background: var(--color-yellow);
+}
+
+.diskFillDanger {
+  background: var(--color-red);
+}
+
+/* Marks the cluster low disk watermark directly on the bar for quick headroom checks. */
+.watermarkTick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1.5px;
+  background: var(--color-text-muted);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Two lines, disk and heap above CPU and load, each labelled; the value takes
+   the colour of its level (the same thresholds as the Nodes page). The space
+   after a label is narrowed so both lines, and the waiting marker, fit a
+   120px column. */
+.nodeMetrics {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 13px;
+  word-spacing: -4px;
+  white-space: nowrap;
+}
+
+.nodeMetricsRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.nodeMetric {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.nodeMetricLabel {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.waitingSlot {
+  margin-left: var(--space-1);
+  vertical-align: middle;
+}
+
+.levelWarn {
+  color: var(--color-yellow);
+}
+
+.levelDanger {
+  color: var(--color-red);
+}
+
+.indexRow:hover td,
+.nestedRow:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.groupRow td {
+  background: var(--color-bg-sunken);
+}
+
+.indexCell {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--color-bg-raised);
+  padding: var(--space-2) var(--space-3);
+  vertical-align: middle;
+}
+
+.groupRow .indexCell {
+  background: var(--color-bg-sunken);
+}
+
+.indexCellNested {
+  padding-left: var(--space-5);
+}
+
+.indexIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.healthDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.healthGreen {
+  background: var(--color-green);
+}
+
+.healthYellow {
+  background: var(--color-yellow);
+}
+
+.healthRed {
+  background: var(--color-red);
+}
+
+.healthClosed {
+  background: var(--color-text-faint);
+}
+
+.snapOk,
+.snapNone {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.snapOk {
+  background: var(--color-green-bg);
+  border: 1px solid var(--color-green);
+  color: var(--color-green);
+}
+
+/* Muted neutral rather than red so missing backups don't drown real cluster alerts. */
+.snapNone {
+  background: transparent;
+  border: 1px solid var(--color-border-interactive);
+  color: var(--color-text-faint);
+}
+
+.snapNone:hover {
+  color: var(--color-text-muted);
+}
+
+/* Fills what the dot and the backup marker leave, so the column-fit
+   measurement can take cell minus label as the row's fixed part. */
+.indexNameButton {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.indexNameButton:hover {
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+}
+
+.metricCell,
+.metricCellMuted {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.metricCell {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.metricCellMuted {
+  color: var(--color-text-muted);
+}
+
+.closedTag {
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+}
+
+.shardCell {
+  padding: 6px var(--space-2);
+  vertical-align: middle;
+}
+
+.chipStack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 24px;
+  align-items: center;
+}
+
+.chip {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.chipWide {
+  padding: 0 7px;
+}
+
+.chipPrimary {
+  background: var(--color-accent);
+  color: var(--color-bg-sunken);
+  border: 1px solid var(--color-accent);
+}
+
+.chipHeavy {
+  box-shadow: inset 0 0 0 1.5px var(--color-bg-sunken);
+}
+
+.chipReplica {
+  background: var(--color-bg-sunken);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-interactive);
+}
+
+.chipGhost {
+  opacity: 0.45;
+}
+
+.chipNum {
+  line-height: 1;
+}
+
+.chipSize {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Full cell width with the prefix taking the slack, like .indexNameButton:
+   the column-fit measurement relies on it. */
+.groupToggle {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.groupToggle:hover {
+  color: var(--color-accent-strong);
+}
+
+.groupCaret {
+  color: var(--color-text-muted);
+  width: 12px;
+}
+
+.groupName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.groupCount {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.groupSummaryCell {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.groupSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Not every index of the series is held by a snapshot: amber, like a missing backup in the toolbar counts. */
+.groupBackup,
+.groupBackupAll {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.groupBackup {
+  color: var(--color-yellow);
+}
+
+.groupBackupAll {
+  color: var(--color-green);
+}
+
+.groupBackupLabel {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.emptyCell {
+  padding: var(--space-5);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}
+
+/* The row whose details panel is open: ties the panel (a centered popup on
+   wide screens) back to where it was opened from. */
+.activeRow > td {
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg-raised));
+}
+.activeRow > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}

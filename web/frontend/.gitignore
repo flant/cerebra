@@ -1,0 +1,25 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+node_modules
+dist
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Render harness output (PNGs, report.json, summary.md)
+e2e/out
+e2e/.pw-artifacts
+
+# Playwright's own failure-screenshot/trace output (separate from e2e/out above)
+test-results

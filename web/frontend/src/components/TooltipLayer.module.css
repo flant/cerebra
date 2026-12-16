@@ -1,0 +1,41 @@
+/* Shown in the top layer via the Popover API, whose UA style hides it while
+   closed; position: fixed coordinates come from TooltipLayer. Browsers without
+   popover support get data-fallback and toggle data-open instead. */
+.tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  top: 0;
+  left: 0;
+  background: var(--color-tooltip-bg);
+  color: var(--color-tooltip-text);
+  border: 1px solid var(--color-tooltip-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  box-sizing: border-box;
+  /* UI face, not mono: a tooltip usually carries an explanation
+     ("Requires the cluster:settings:write permission"), not a value. */
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: var(--weight-normal);
+  /* Short labels stay on one line; long ones wrap at a readable width and
+     never exceed the viewport. */
+  width: max-content;
+  max-width: min(360px, calc(100vw - 16px));
+  /* pre-line honours a literal \n in data-tooltip as a forced break. */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tooltip[data-fallback="true"] {
+  z-index: 10000;
+}
+
+.tooltip[data-fallback="true"]:not([data-open="true"]) {
+  display: none;
+}
