@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  单二进制文件部署的 Elasticsearch 与 OpenSearch 集群 Web 管理控制台。
+  单二进制文件部署的 Elasticsearch 与 OpenSearch 集群运维 Web 控制台。
 </p>
 
 <p align="center">
@@ -22,9 +22,17 @@
   <strong>中文</strong>
 </p>
 
-通过一个内嵌 React 界面的静态 Go 二进制文件统一管理多个集群：查看分片分布、定位高负载节点、预览索引模板变更、按需从快照恢复单个索引，并支持按集群配置的 OIDC 或本地 RBAC 权限控制。
+一个静态 Go 二进制文件即可集中运维多个 Elasticsearch 与 OpenSearch 集群：直观查看分片分布与节点负载、保存前校验合并后的索引模板、按需恢复单个快照索引，并支持按集群配置的 OIDC 与 RBAC 权限控制。
 
 ![从分片分布视图切换到六节点负载页面，再返回矩阵视图检查主分片](docs/assets/shards.gif)
+
+## 为什么做 Cerebra
+
+日常运维 Elasticsearch 8/9 与 OpenSearch 2/3 集群时，团队经常反复遇到三个痛点：
+
+- **Cerebro 已停止维护，而 Kibana / OpenSearch Dashboards 面向日志分析而非集群运维**：排查未分配分片的原因、定位 JVM 堆内存或磁盘告急的节点、核对哪些索引缺少快照，依然不得不在 Dev Tools 中手敲 `_cat/shards`、`_cluster/allocation/explain` 和 `_snapshot` 命令。
+- **多集群环境下共享管理员账号风险过高**：运维团队需要统一入口接入多个集群，通过 Dex、Keycloak 或 GitLab SSO 登录，并按集群划分角色（如生产只读、测试可改模板），同时对写操作记录审计日志并用租约防止多副本并发冲突。
+- **运维控制台不该自带 JVM 和外部数据库**：Cerebra 编译为内嵌 React 界面的单个静态 Go 二进制文件，内存占用极低，无需额外数据库，一套界面同时管理 OpenSearch 2/3 与 Elasticsearch 8/9。
 
 ## 快速开始
 
@@ -91,15 +99,15 @@ tar -xzf cerebra-*-linux-amd64.tar.gz
 
 - **分片分布与排障**：支持表格与矩阵两种视图，查看未分配分片原因、迁移分片或排空节点以便维护（[文档](docs/console.md#locate-a-shard)）。
 - **节点负载监控**：对比各节点的磁盘占用、JVM 堆内存、CPU 与 1 分钟负载，支持自定义告警阈值（[文档](docs/console.md#investigate-a-busy-node)）。
-- **索引与组件模板编辑**：支持表单与 JSON 编辑，并在保存前模拟预览最终生效的设置与映射（[文档](docs/console.md#preview-an-index-template)）。
+- **索引模板可视化编辑与保存前校验**：支持表单与 JSON 编辑索引模板和组件模板，保存前直接查看合并生效的设置与映射（[文档](docs/console.md#preview-an-index-template)）。
 - **快照与按需恢复**：查看跨仓库备份覆盖率、带前缀恢复指定索引，并实时追踪恢复进度（[文档](docs/snapshots.md)）。
 - **多集群精细化 RBAC**：支持本地账号、Dex、Keycloak 和 GitLab OIDC 登录，可按集群分配内置或自定义角色（[文档](docs/permissions.md)）。
-- **生产级运维能力**：单静态二进制内嵌 UI、多副本写操作租约协调、结构化审计日志、Prometheus `/metrics` 指标及开箱即用的 Grafana 仪表盘（[文档](docs/deployment.md#monitoring)）。
+- **生产级运维能力**：多副本写操作租约协调、结构化审计日志、Prometheus `/metrics` 指标及开箱即用的 Grafana 仪表盘（[文档](docs/deployment.md#monitoring)）。
 
 <details>
-<summary>预览索引模板变更</summary>
+<summary>保存前查看合并生效的索引模板</summary>
 
-![打开 logs 模板、检查映射并模拟生效配置](docs/assets/templates.gif)
+![打开 logs 模板、检查映射并预览保存前生效配置](docs/assets/templates.gif)
 
 </details>
 

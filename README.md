@@ -4,7 +4,7 @@
 </h1>
 
 <p align="center">
-  A single-binary web console for managing Elasticsearch and OpenSearch clusters.
+  A single-binary web console for operating Elasticsearch and OpenSearch clusters.
 </p>
 
 <p align="center">
@@ -22,9 +22,17 @@
   <a href="README.zh-CN.md">中文</a>
 </p>
 
-Inspect shard placement, find overloaded nodes, preview index template changes, and restore individual indices from snapshots across multiple clusters — backed by one static Go binary with per-cluster OIDC or local RBAC.
+Shard map, live node load, index template preview before saving, and selective snapshot restore for Elasticsearch and OpenSearch — in one static Go binary with per-cluster OIDC and RBAC.
 
 ![From shard placement to load on six nodes, then back to the Matrix to inspect a primary shard](docs/assets/shards.gif)
+
+## Why Cerebra
+
+Operating Elasticsearch 8–9 and OpenSearch 2–3 clusters day to day hits the same three gaps:
+
+- **Cerebro is archived, and Kibana / OpenSearch Dashboards are built for analytics, not cluster ops.** Checking why a shard stays unassigned, spotting a node under heap or disk pressure, or seeing which indices have no backup still means typing raw `_cat/shards`, `_cluster/allocation/explain`, and `_snapshot` queries in Dev Tools.
+- **Sharing cluster admin credentials across teams does not scale.** Operations need one entry point for multiple clusters with SSO (Dex, Keycloak, GitLab) and separate per-cluster roles — read-only on production, template edits on staging, audit logs and write leases on mutations.
+- **Cluster ops tooling should not need its own JVM or database.** Cerebra compiles to a single static Go binary with the React UI embedded: tiny memory footprint, no external state store, and one consistent interface across OpenSearch 2–3 and Elasticsearch 8–9.
 
 ## Quick start
 
@@ -91,15 +99,15 @@ tar -xzf cerebra-*-linux-amd64.tar.gz
 
 - **Investigate shard allocation** — switch between Table and Matrix views, inspect why shards are unassigned, relocate shards, or exclude a node for maintenance ([guide](docs/console.md#locate-a-shard)).
 - **Spot overloaded nodes** — compare disk usage, JVM heap, CPU, and 1-minute load across nodes with configurable warning and danger thresholds ([guide](docs/console.md#investigate-a-busy-node)).
-- **Edit index and component templates** — edit in a form or as JSON and simulate effective settings and mappings before saving ([guide](docs/console.md#preview-an-index-template)).
+- **Edit index templates without guesswork** — update index and component templates in a form or as JSON and review the merged settings and mappings before saving ([guide](docs/console.md#preview-an-index-template)).
 - **Manage snapshots and restores** — check backup coverage across repositories, restore selected indices under a prefix, and track recovery progress ([guide](docs/snapshots.md)).
 - **Enforce per-cluster RBAC** — sign in via local accounts, Dex, Keycloak, or GitLab and assign built-in or custom permission roles per cluster ([guide](docs/permissions.md)).
-- **Operate reliably in production** — single static binary with embedded React UI, multi-replica write leases, structured audit logs, Prometheus `/metrics`, and a Grafana dashboard ([guide](docs/deployment.md#monitoring)).
+- **Operate reliably in production** — multi-replica write leases, structured audit logs, Prometheus `/metrics`, and a ready-to-import Grafana dashboard ([guide](docs/deployment.md#monitoring)).
 
 <details>
-<summary>Preview an index template</summary>
+<summary>Preview an index template before saving</summary>
 
-![Opening a logs template, reviewing mappings and simulating the effective settings](docs/assets/templates.gif)
+![Opening a logs template, reviewing mappings and checking the merged settings](docs/assets/templates.gif)
 
 </details>
 
