@@ -30,7 +30,7 @@ Shard map, live node load, index template preview before saving, and selective s
 
 Operating Elasticsearch 8–9 and OpenSearch 2–3 clusters day to day hits the same three gaps:
 
-- **Cerebro is archived, and Kibana / OpenSearch Dashboards are built for analytics, not cluster ops.** Checking why a shard stays unassigned, spotting a node under heap or disk pressure, or seeing which indices have no backup still means typing raw `_cat/shards`, `_cluster/allocation/explain`, and `_snapshot` queries in Dev Tools.
+- **Kibana and OpenSearch Dashboards are built for analytics, not cluster ops.** Checking why a shard stays unassigned, spotting a node under heap or disk pressure, or seeing which indices have no backup still means typing raw `_cat/shards`, `_cluster/allocation/explain`, and `_snapshot` queries in Dev Tools.
 - **Sharing cluster admin credentials across teams does not scale.** Operations need one entry point for multiple clusters with SSO (Dex, Keycloak, GitLab) and separate per-cluster roles — read-only on production, template edits on staging, audit logs and write leases on mutations.
 - **Cluster ops tooling should not need its own JVM or database.** Cerebra compiles to a single static Go binary with the React UI embedded: tiny memory footprint, no external state store, and one consistent interface across OpenSearch 2–3 and Elasticsearch 8–9.
 

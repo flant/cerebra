@@ -30,7 +30,7 @@
 
 日常运维 Elasticsearch 8/9 与 OpenSearch 2/3 集群时，团队经常反复遇到三个痛点：
 
-- **Cerebro 已停止维护，而 Kibana / OpenSearch Dashboards 面向日志分析而非集群运维**：排查未分配分片的原因、定位 JVM 堆内存或磁盘告急的节点、核对哪些索引缺少快照，依然不得不在 Dev Tools 中手敲 `_cat/shards`、`_cluster/allocation/explain` 和 `_snapshot` 命令。
+- **Kibana 与 OpenSearch Dashboards 面向日志分析，而非集群日常运维**：排查未分配分片的原因、定位 JVM 堆内存或磁盘告急的节点、核对哪些索引缺少快照，依然不得不在 Dev Tools 中手敲 `_cat/shards`、`_cluster/allocation/explain` 和 `_snapshot` 命令。
 - **多集群环境下共享管理员账号风险过高**：运维团队需要统一入口接入多个集群，通过 Dex、Keycloak 或 GitLab SSO 登录，并按集群划分角色（如生产只读、测试可改模板），同时对写操作记录审计日志并用租约防止多副本并发冲突。
 - **运维控制台不该自带 JVM 和外部数据库**：Cerebra 编译为内嵌 React 界面的单个静态 Go 二进制文件，内存占用极低，无需额外数据库，一套界面同时管理 OpenSearch 2/3 与 Elasticsearch 8/9。
 
