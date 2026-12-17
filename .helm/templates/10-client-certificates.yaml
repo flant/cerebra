@@ -1,0 +1,45 @@
+{{- $app := include "cerebra.name" . }}
+{{- $names := dict }}
+{{- $secrets := dict $app true }}
+{{- if and .Values.ingress .Values.ingress.host }}
+{{- $_ := set $secrets (printf "%s-tls" $app) true }}
+{{- if .Values.ingress.clusterIssuer }}
+{{- $_ := set $names $app true }}
+{{- end }}
+{{- end }}
+{{- if include "cerebra.deployDexClient" . }}
+{{- $_ := set $secrets (include "cerebra.dexClientSecretName" .) true }}
+{{- end }}
+{{- range $i, $cert := .Values.clientCertificates }}
+{{- $path := printf "clientCertificates[%d]" $i }}
+{{- $name := required (printf "%s.name is required" $path) $cert.name }}
+{{- $secret := default $name $cert.secretName }}
+{{- $issuer := default dict $cert.issuerRef }}
+{{- $kind := default "ClusterIssuer" $issuer.kind }}
+{{- if hasKey $names $name }}
+{{- fail (printf "%s.name conflicts with another Certificate: %s" $path $name) }}
+{{- end }}
+{{- if hasKey $secrets $secret }}
+{{- fail (printf "%s.secretName conflicts with another Secret: %s" $path $secret) }}
+{{- end }}
+{{- if not (has $kind (list "Issuer" "ClusterIssuer")) }}
+{{- fail (printf "%s.issuerRef.kind must be Issuer or ClusterIssuer" $path) }}
+{{- end }}
+{{- $_ := set $names $name true }}
+{{- $_ := set $secrets $secret true }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $name | quote }}
+  labels: {{ include "cerebra.labels" $ | nindent 4 }}
+spec:
+  secretName: {{ $secret | quote }}
+  commonName: {{ required (printf "%s.commonName is required" $path) $cert.commonName | quote }}
+  usages:
+    - digital signature
+    - client auth
+  issuerRef:
+    kind: {{ $kind }}
+    name: {{ required (printf "%s.issuerRef.name is required" $path) $issuer.name | quote }}
+{{- end }}

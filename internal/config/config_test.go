@@ -539,6 +539,44 @@ func TestLoadThresholdDefaultsAndOverride(t *testing.T) {
 	}
 }
 
+func TestHostRequestTimeout(t *testing.T) {
+	t.Setenv("CEREBRA_AUTH_SESSION_SECRET", "test-session-secret")
+	t.Setenv("CEREBRA_AUTH_BASIC_USERS", `[{"username":"admin","passwordHash":"fixture"}]`)
+	t.Setenv("CEREBRA_HOSTS", "demo=https://replacement,other=http://other")
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	if err := os.WriteFile(path, []byte("hosts: [{name: demo, requestTimeoutSeconds: 0.5}]"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "requestTimeoutSeconds") {
+		t.Fatalf("fractional timeout: %v", err)
+	}
+	for _, seconds := range []int64{-1, 0, 120, math.MaxInt64} {
+		data := fmt.Sprintf("hosts: [{name: demo, requestTimeoutSeconds: %d}]", seconds)
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, err := Load(path)
+		if seconds < 0 || seconds == math.MaxInt64 {
+			if err == nil || !strings.Contains(err.Error(), "hosts[0].requestTimeoutSeconds") {
+				t.Fatalf("invalid timeout %d: %v", seconds, err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := 30 * time.Second
+		if seconds != 0 {
+			want = time.Duration(seconds) * time.Second
+		}
+		for i, expected := range []time.Duration{want, 30 * time.Second} {
+			if got, err := cfg.Hosts[i].RequestTimeout(); err != nil || got != expected {
+				t.Fatalf("hosts[%d] timeout = %s, %v, want %s", i, got, err, expected)
+			}
+		}
+	}
+}
+
 func TestResponseLimits(t *testing.T) {
 	t.Setenv("CEREBRA_AUTH_SESSION_SECRET", "test-session-secret")
 	t.Setenv("CEREBRA_AUTH_BASIC_USERS", `[{"username":"admin","passwordHash":"fixture"}]`)

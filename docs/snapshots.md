@@ -17,6 +17,12 @@ With `cluster:read`, **Refresh** requests a cache refresh. Without it, the butto
 
 Only `SUCCESS` counts as coverage. A partial snapshot can lack shards. Failed, running and empty snapshots cannot be selected for restore in the console. Before deleting a snapshot, verify that another usable copy exists. Snapshot deletion has its own permission.
 
+## Slow snapshot listings
+
+If `GET _snapshot/<repo>/_all` fails with `Client.Timeout exceeded while awaiting headers`, try `requestTimeoutSeconds: 120` on the affected entry under `hosts` in the application or Helm values. This changes the timeout for all requests to that cluster. Allow enough time at the ingress and any other proxies for requests from the browser.
+
+The full cache refresh has twice the host timeout, with a minimum of 60 seconds. Optional size lookups during that refresh still share a 15-second limit. A response size error is separate. Check `responseLimits.snapshotsMiB` (32 MiB by default) and available memory before increasing it.
+
 ## Restore a single index
 
 For a recovery drill, use a distinct prefix so you can inspect the recovered data alongside the original.

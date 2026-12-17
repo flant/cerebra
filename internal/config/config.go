@@ -53,19 +53,39 @@ func (l ResponseLimits) WithDefaults() (ResponseLimits, error) {
 	return l, nil
 }
 
+// TimeoutSeconds rejects fractional YAML numbers that yaml.v3 would truncate to integers.
+type TimeoutSeconds int64
+
+func (s *TimeoutSeconds) UnmarshalYAML(node *yaml.Node) error {
+	if node.ShortTag() != "!!int" {
+		return fmt.Errorf("requestTimeoutSeconds must be an integer")
+	}
+	return node.Decode((*int64)(s))
+}
+
 // Host describes a single cluster cerebra can connect to.
 type Host struct {
-	ResponseLimits ResponseLimits  `yaml:"responseLimits,omitempty"`
-	Name           string          `yaml:"name"`
-	URL            string          `yaml:"url"`
-	Auth           *HostAuth       `yaml:"auth,omitempty"`
-	SkipTLSVerify  bool            `yaml:"skipTlsVerify,omitempty"`
-	RoleMapping    HostRoleMapping `yaml:"roleMapping,omitempty"`
+	RequestTimeoutSeconds TimeoutSeconds  `yaml:"requestTimeoutSeconds,omitempty"`
+	ResponseLimits        ResponseLimits  `yaml:"responseLimits,omitempty"`
+	Name                  string          `yaml:"name"`
+	URL                   string          `yaml:"url"`
+	Auth                  *HostAuth       `yaml:"auth,omitempty"`
+	SkipTLSVerify         bool            `yaml:"skipTlsVerify,omitempty"`
+	RoleMapping           HostRoleMapping `yaml:"roleMapping,omitempty"`
 	// CACertFile trusts a PEM CA in addition to the system store (e.g. for
 	// OpenSearch Security); SkipTLSVerify takes precedence if both are set.
 	CACertFile     string `yaml:"caCertFile,omitempty"`
 	ClientCertFile string `yaml:"clientCertFile,omitempty"`
 	ClientKeyFile  string `yaml:"clientKeyFile,omitempty"`
+}
+
+// RequestTimeout reserves room for a cache refresh to spend two request intervals.
+func (h Host) RequestTimeout() (time.Duration, error) {
+	const maxSeconds = TimeoutSeconds(math.MaxInt64 / (2 * time.Second))
+	if h.RequestTimeoutSeconds < 0 || h.RequestTimeoutSeconds > maxSeconds {
+		return 0, fmt.Errorf("requestTimeoutSeconds must be between 0 and %d", maxSeconds)
+	}
+	return time.Duration(cmp.Or(h.RequestTimeoutSeconds, 30)) * time.Second, nil
 }
 
 // BasicUser is one local sign-in account.
@@ -332,6 +352,9 @@ func validateHosts(hosts []Host, auth AuthConfig) error {
 			return fmt.Errorf("hosts: empty or duplicate host name %q", host.Name)
 		}
 		names[host.Name] = true
+		if _, err := host.RequestTimeout(); err != nil {
+			return fmt.Errorf("hosts[%d].%w", i, err)
+		}
 		if _, err := host.ResponseLimits.WithDefaults(); err != nil {
 			return fmt.Errorf("hosts[%d].responseLimits: %w", i, err)
 		}
@@ -414,10 +437,11 @@ func applyEnvOverrides(cfg *Config) error {
 			name = strings.TrimSpace(name)
 			existing := configured[name]
 			hosts = append(hosts, Host{
-				Name:           name,
-				URL:            strings.TrimSpace(url),
-				RoleMapping:    existing.RoleMapping,
-				ResponseLimits: existing.ResponseLimits,
+				Name:                  name,
+				URL:                   strings.TrimSpace(url),
+				RoleMapping:           existing.RoleMapping,
+				RequestTimeoutSeconds: existing.RequestTimeoutSeconds,
+				ResponseLimits:        existing.ResponseLimits,
 			})
 		}
 		cfg.Hosts = hosts

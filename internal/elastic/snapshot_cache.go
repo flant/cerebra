@@ -249,7 +249,8 @@ func (c *Client) RefreshSnapshotCache(ctx context.Context) error {
 
 func (c *Client) refreshSnapshotCache(ctx context.Context, refresh *snapshotRefresh, revision uint64) {
 	cache := c.snapCache
-	ctx, cancel := context.WithTimeout(ctx, time.Minute)
+	// Repository discovery precedes the listings. Allow a full request for each phase.
+	ctx, cancel := context.WithTimeout(ctx, max(time.Minute, 2*c.http.Timeout))
 	defer cancel()
 
 	byRepo, partial, err := c.listAllSnapshots(ctx)

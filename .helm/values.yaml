@@ -61,6 +61,9 @@ hosts: []
 #  - name: "prod"
 #    url: "https://opensearch.prod.svc.cluster.local:9200"
 #    skipTlsVerify: false
+#    # Per-request cluster timeout in seconds, including the response body.
+#    # Omit or set to 0 for 30 seconds. Increase for slow snapshot listings.
+#    requestTimeoutSeconds: 30
 #    responseLimits:
 #      defaultMiB: 16
 #      shardsMiB: 16
@@ -73,6 +76,17 @@ hosts: []
 #      keycloakGroups: { /platform/operators: viewer }
 #      gitlabGroups: { platform/operators: viewer }
 #      basicUsers: { alice: viewer }
+
+# Optional cert-manager client certificates, independent of Ingress TLS.
+# secretName defaults to name. issuerRef.kind defaults to ClusterIssuer.
+# Mount each Secret using extraVolumes and extraVolumeMounts below.
+clientCertificates: []
+#  - name: cerebra-client
+#    secretName: cerebra-client
+#    commonName: cerebra
+#    issuerRef:
+#      kind: ClusterIssuer
+#      name: selfsigned
 
 # Raw Volume entries appended to the Deployment. Use a dedicated Secret
 # containing the CA bundle, client certificate and unencrypted client key.

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/flant/cerebra/internal/config"
@@ -24,6 +25,64 @@ func snapshotsBody(entries ...string) string {
 func snapshotEntry(name, uuid, state string) string {
 	return `{"snapshot":"` + name + `","uuid":"` + uuid + `","state":"` + state +
 		`","indices":["orders"],"start_time":"2026-12-01T00:00:00Z","shards":{"total":1,"successful":1,"failed":0}}`
+}
+
+type slowSnapshotTransport struct{}
+
+func (slowSnapshotTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	body := `{}`
+	switch req.URL.Path {
+	case "/_snapshot":
+		body = `{"s3-backup":{"type":"s3"}}`
+	case "/_snapshot/s3-backup/_all":
+		select {
+		case <-req.Context().Done():
+			return nil, req.Context().Err()
+		case <-time.After(75 * time.Second):
+			body = snapshotsBody(snapshotEntry("snapshot", "uuid", "SUCCESS"))
+		}
+	case "/_cluster/health":
+		body = `{"status":"green"}`
+	case "/_cat/indices":
+		body = `[{"index":"orders"}]`
+	case "/_cat/shards", "/_cat/nodes":
+		body = `[]`
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
+}
+
+func TestSlowSnapshotListing(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		client := func(seconds config.TimeoutSeconds) *Client {
+			c, err := New(config.Host{URL: "https://opendistro:9200", RequestTimeoutSeconds: seconds})
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.http.Transport = slowSnapshotTransport{}
+			return c
+		}
+		ctx := t.Context()
+		const repo = "s3-backup"
+		start := time.Now()
+		if _, err := client(0).SnapshotRecords(ctx, repo); !errors.Is(err, context.DeadlineExceeded) || time.Since(start) != 30*time.Second {
+			t.Fatalf("default timeout after %s: %v", time.Since(start), err)
+		}
+		c := client(120)
+		if records, err := c.SnapshotRecords(ctx, repo); err != nil || len(records) != 1 {
+			t.Fatalf("direct listing: %v, %v", records, err)
+		}
+		overview, _, err := c.Overview(ctx, Thresholds{})
+		if err != nil || len(overview.Indices) != 1 || !overview.Indices[0].HasSnapshot {
+			t.Fatalf("uncached Overview lost snapshot coverage: %v", err)
+		}
+		c.snapCache = &snapshotCache{}
+		if err := c.RefreshSnapshotCache(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if records, ok := c.CachedSnapshots(repo); !ok || len(records) != 1 {
+			t.Fatal("slow repository missing from cache")
+		}
+	})
 }
 
 func TestRefreshSnapshotCacheLeavesFailedRepoAbsent(t *testing.T) {

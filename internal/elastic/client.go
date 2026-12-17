@@ -38,6 +38,10 @@ func (c *Client) Metrics() *metrics.Host { return c.metrics }
 
 // New builds a Client for the given host configuration.
 func New(host config.Host) (*Client, error) {
+	timeout, err := host.RequestTimeout()
+	if err != nil {
+		return nil, fmt.Errorf("host %q: %w", host.Name, err)
+	}
 	limits, err := host.ResponseLimits.WithDefaults()
 	if err != nil {
 		return nil, fmt.Errorf("response limits: %w", err)
@@ -58,7 +62,7 @@ func New(host config.Host) (*Client, error) {
 		auth:              host.Auth,
 		snapshotReadSlots: make(chan struct{}, snapshotReadConcurrency),
 		http: &http.Client{
-			Timeout:   30 * time.Second,
+			Timeout:   timeout,
 			Transport: transport,
 			CheckRedirect: func(*http.Request, []*http.Request) error {
 				return http.ErrUseLastResponse

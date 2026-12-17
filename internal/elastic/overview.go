@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/flant/cerebra/internal/models"
 )
@@ -296,7 +295,7 @@ type Thresholds struct {
 
 // Overview returns parse warnings separately so malformed _cat fields remain distinguishable from zeros.
 func (c *Client) Overview(ctx context.Context, thresholds Thresholds) (*models.Overview, []string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, c.http.Timeout)
 	defer cancel()
 
 	type result struct {

@@ -15,6 +15,15 @@ Verification: `TestListRepositoriesFiltersNullSettings` checks sorting and setti
 - **WHEN** the cluster has no repository
 - **THEN** the page shows "No snapshot repositories are registered on this cluster" with a hint
 
+### Requirement: Snapshot refresh time limit
+The full refresh SHALL allow twice the host request timeout, with a minimum of 60 seconds. Optional size lookups during a full refresh SHALL share at most 15 seconds.
+
+Verification: `TestSlowSnapshotListing` exercises a listing slower than the default refresh limit.
+
+#### Scenario: A large repository takes more than a minute to list
+- **WHEN** the request timeout is 120 seconds and a repository responds after 75 seconds
+- **THEN** the cache includes its snapshots
+
 ### Requirement: Snapshot listings come from a background cache
 The system SHALL warm a per-host cache of all repository listings without delaying startup and refresh it every five minutes by default. The list, Overview and coverage checks SHALL share this cache. Unreadable repositories SHALL be absent from it.
 

@@ -241,6 +241,65 @@ class ChartTests(unittest.TestCase):
         self.assertIn(volume, pod(r)["volumes"])
         self.assertIn(mount, pod(r)["containers"][0]["volumeMounts"])
 
+    def test_request_timeout(self):
+        hosts = [dict(name="slow", url="https://slow", requestTimeoutSeconds=120),
+                 dict(name="normal", url="http://normal"),
+                 dict(name="default", url="https://default", requestTimeoutSeconds=0)]
+        cfg = config(render(hosts=hosts))
+        self.assertEqual(cfg["hosts"], [dict(host, skipTlsVerify=False) for host in hosts])
+        for value in [-1, 1.5, False, "90s", "90", 4611686019]:
+            with self.subTest(value=value):
+                result = template({"hosts": [dict(hosts[0], requestTimeoutSeconds=value)]})
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("hosts[0].requestTimeoutSeconds", result.stderr)
+
+    def test_client_certificates(self):
+        self.assertNotIn("Certificate", render())
+        client = dict(name="cerebra-client", commonName="cerebra", issuerRef={"name": "selfsigned"})
+        r = render(clientCertificates=[client])
+        self.assertNotIn("Ingress", r)
+        cert = r["Certificate"]
+        self.assertEqual(cert["apiVersion"], "cert-manager.io/v1")
+        self.assertEqual(cert["metadata"]["name"], "cerebra-client")
+        self.assertEqual(cert["spec"], {
+            "secretName": "cerebra-client", "commonName": "cerebra",
+            "usages": ["digital signature", "client auth"],
+            "issuerRef": {"kind": "ClusterIssuer", "name": "selfsigned"},
+        })
+        self.assertNotIn("clientCertificates", config(r))
+
+        other = dict(name="east", secretName="east-client", commonName="operator",
+                     issuerRef={"kind": "Issuer", "name": "east-ca"})
+        result = template(dict(clientCertificates=[client, other],
+                               ingress=dict(host="ui.example.test", clusterIssuer="ingress-ca")))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        certs = {obj["metadata"]["name"]: obj["spec"] for obj in yaml.safe_load_all(result.stdout)
+                 if obj and obj["kind"] == "Certificate"}
+        self.assertEqual(set(certs), {"cerebra", "cerebra-client", "east"})
+        self.assertEqual(certs["cerebra"]["dnsNames"], ["ui.example.test"])
+        self.assertEqual(certs["cerebra-client"], cert["spec"])
+        self.assertEqual(certs["east"]["secretName"], "east-client")
+        self.assertEqual(certs["east"]["issuerRef"], other["issuerRef"])
+
+    def test_invalid_client_certificates(self):
+        client = dict(name="client", commonName="cerebra", issuerRef={"name": "search-ca"})
+        for clients, reason in [
+            ([{}], ".name is required"),
+            ([dict(client, commonName="")], ".commonName is required"),
+            ([dict(client, issuerRef=None)], ".issuerRef.name is required"),
+            ([dict(client, issuerRef={"kind": "Unknown", "name": "ca"})], ".issuerRef.kind"),
+            ([client, client], ".name conflicts"),
+            ([client, dict(client, name="second", secretName="client")], ".secretName conflicts"),
+            ([dict(client, name="cerebra")], ".name conflicts"),
+            ([dict(client, secretName="cerebra-tls")], ".secretName conflicts"),
+            ([dict(client, secretName="cerebra")], ".secretName conflicts"),
+        ]:
+            with self.subTest(clients=clients):
+                result = template(dict(clientCertificates=clients,
+                                       ingress=dict(host="ui.example.test", clusterIssuer="ingress-ca")))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(reason, result.stderr)
+
     def test_invalid_values(self):
         for values, reason in [
             ({"vpa": {"enabled": "false"}}, "vpa.enabled"),
