@@ -18,13 +18,16 @@ hosts:
     #   defaultMiB: 16
     #   shardsMiB: 16       # _cat/shards
     #   snapshotsMiB: 32    # _snapshot
-    # Omit entirely for a cluster with no security plugin - cerebra just
-    # won't send an Authorization header.
+    # Omit auth to send requests without a Basic Authorization header.
     # auth:
     #   username: "elastic"
     #   password: "changeme"
     # TLS with an internal CA not in the system trust store:
     # caCertFile: "/etc/cerebra/ca/root-ca.pem"
+    # Mutual TLS requires an https:// URL and both PEM files.
+    # Keep auth above if the cluster also requires Basic authentication.
+    # clientCertFile: "/etc/search-tls/tls.crt"
+    # clientKeyFile: "/etc/search-tls/tls.key"
     # Self-signed/dev certs only:
     # skipTlsVerify: true
     # A cluster with no matching assignment is unavailable to that caller.

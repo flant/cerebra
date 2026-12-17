@@ -76,7 +76,7 @@ docker run --rm -p 127.0.0.1:5173:5173 \
   ghcr.io/flant/cerebra:latest
 ```
 
-如果目标集群未启用认证，可省略 `CEREBRA_HOST_0_AUTH_USER` 和 `CEREBRA_HOST_0_AUTH_PASS`。启动后访问 [http://127.0.0.1:5173](http://127.0.0.1:5173) 并使用 `admin` 登录。
+如果目标集群不需要 HTTP 基本认证，可省略 `CEREBRA_HOST_0_AUTH_USER` 和 `CEREBRA_HOST_0_AUTH_PASS`。使用[双向 TLS](docs/configuration.md#mutual-tls) 时，请以只读方式挂载客户端证书和私钥，并在对应集群的 `clientCertFile` 和 `clientKeyFile` 中填写路径。启动后访问 [http://127.0.0.1:5173](http://127.0.0.1:5173) 并使用 `admin` 登录。
 
 ### 2. 使用 Helm 部署到 Kubernetes
 

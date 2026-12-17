@@ -62,6 +62,8 @@ The [role definitions](../internal/config/permissions.go) and [HTTP routes](../i
 
 Give each cluster account the union of operations needed by that cluster's users and background jobs. The browser never supplies the backend password. If teams need different index sets, use separate backend credentials and separately mapped host entries. Check the visibility of cluster metadata and snapshot contents as well as index data.
 
+For [mutual TLS](configuration.md#mutual-tls), issue a dedicated client certificate for Cerebra. Keep OpenSearch node and super admin keys out of the application. If the certificate identifies the service account, grant the permissions below to its mapped roles.
+
 Use this checklist against the [REST client](../internal/elastic/client.go) and [storage implementation](../internal/storage/schema.go). The exact privilege names depend on the engine, version and security plugin.
 
 | Feature | Backend operations to authorize |

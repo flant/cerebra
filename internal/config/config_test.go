@@ -38,6 +38,40 @@ func TestLoadValidatesFinalClusterURLs(t *testing.T) {
 	}
 }
 
+func TestLoadClientTLS(t *testing.T) {
+	t.Setenv("CEREBRA_AUTH_SESSION_SECRET", "test-session-secret")
+	t.Setenv("CEREBRA_AUTH_BASIC_USERS", `[{"username":"admin","passwordHash":"fixture"}]`)
+	t.Setenv("CEREBRA_HOSTS", "")
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	write := func(url, cert, key string) {
+		t.Helper()
+		data := fmt.Sprintf("hosts: [{name: one, url: %q, clientCertFile: %q, clientKeyFile: %q}]", url, cert, key)
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct{ url, cert, key, wantErr string }{
+		{"https://one", "cert.pem", "", "must be set together"},
+		{"https://one", "", "key.pem", "must be set together"},
+		{"http://one", "cert.pem", "key.pem", "require an HTTPS URL"},
+	} {
+		write(tc.url, tc.cert, tc.key)
+		if _, err := Load(path); err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+			t.Errorf("%+v: got %v", tc, err)
+		}
+	}
+	write("https://one", "cert.pem", "key.pem")
+	cfg, err := Load(path)
+	if err != nil || cfg.Hosts[0].ClientCertFile != "cert.pem" || cfg.Hosts[0].ClientKeyFile != "key.pem" {
+		t.Fatalf("loading client certificate paths: %v", err)
+	}
+	t.Setenv("CEREBRA_HOSTS", "one=https://replacement")
+	cfg, err = Load(path)
+	if err != nil || cfg.Hosts[0].ClientCertFile != "" || cfg.Hosts[0].ClientKeyFile != "" {
+		t.Fatalf("replacement host must not inherit client identity: %v", err)
+	}
+}
+
 func TestLoadIntervalBounds(t *testing.T) {
 	t.Setenv("CEREBRA_AUTH_SESSION_SECRET", "test-session-secret")
 	t.Setenv("CEREBRA_AUTH_BASIC_USERS", `[{"username":"admin","passwordHash":"fixture"}]`)

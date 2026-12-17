@@ -47,15 +47,9 @@ func New(host config.Host) (*Client, error) {
 		MaxIdleConnsPerHost: 16,
 		IdleConnTimeout:     90 * time.Second,
 	}
-	switch {
-	case host.SkipTLSVerify:
-		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // opt-in via config
-	case host.CACertFile != "":
-		pool, err := loadCAPool(host.CACertFile)
-		if err != nil {
-			return nil, fmt.Errorf("loading caCertFile for host %q: %w", host.Name, err)
-		}
-		transport.TLSClientConfig = &tls.Config{RootCAs: pool}
+	transport.TLSClientConfig, err = backendTLSConfig(host)
+	if err != nil {
+		return nil, err
 	}
 
 	return &Client{
@@ -71,6 +65,28 @@ func New(host config.Host) (*Client, error) {
 			},
 		},
 	}, nil
+}
+
+func backendTLSConfig(host config.Host) (*tls.Config, error) {
+	if !host.SkipTLSVerify && host.CACertFile == "" && host.ClientCertFile == "" && host.ClientKeyFile == "" {
+		return nil, nil
+	}
+	cfg := &tls.Config{InsecureSkipVerify: host.SkipTLSVerify} //nolint:gosec // opt-in via config
+	if !host.SkipTLSVerify && host.CACertFile != "" {
+		pool, err := loadCAPool(host.CACertFile)
+		if err != nil {
+			return nil, fmt.Errorf("loading caCertFile for host %q: %w", host.Name, err)
+		}
+		cfg.RootCAs = pool
+	}
+	if host.ClientCertFile != "" || host.ClientKeyFile != "" {
+		cert, err := tls.LoadX509KeyPair(host.ClientCertFile, host.ClientKeyFile)
+		if err != nil {
+			return nil, fmt.Errorf("loading clientCertFile and clientKeyFile for host %q: %w", host.Name, err)
+		}
+		cfg.Certificates = []tls.Certificate{cert}
+	}
+	return cfg, nil
 }
 
 // loadCAPool augments the system cert pool with CA certs from caCertFile.

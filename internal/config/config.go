@@ -63,7 +63,9 @@ type Host struct {
 	RoleMapping    HostRoleMapping `yaml:"roleMapping,omitempty"`
 	// CACertFile trusts a PEM CA in addition to the system store (e.g. for
 	// OpenSearch Security); SkipTLSVerify takes precedence if both are set.
-	CACertFile string `yaml:"caCertFile,omitempty"`
+	CACertFile     string `yaml:"caCertFile,omitempty"`
+	ClientCertFile string `yaml:"clientCertFile,omitempty"`
+	ClientKeyFile  string `yaml:"clientKeyFile,omitempty"`
 }
 
 // BasicUser is one local sign-in account.
@@ -314,6 +316,12 @@ func validateHosts(hosts []Host, auth AuthConfig) error {
 		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" ||
 			u.User != nil || strings.ContainsAny(host.URL, "?# ") || strings.HasSuffix(u.Host, ":") {
 			return fmt.Errorf("hosts[%d].url must be an HTTP(S) URL without credentials, query or fragment", i)
+		}
+		if (host.ClientCertFile == "") != (host.ClientKeyFile == "") {
+			return fmt.Errorf("hosts[%d]: clientCertFile and clientKeyFile must be set together", i)
+		}
+		if host.ClientCertFile != "" && u.Scheme != "https" {
+			return fmt.Errorf("hosts[%d]: clientCertFile and clientKeyFile require an HTTPS URL", i)
 		}
 		if port := u.Port(); port != "" {
 			if n, err := strconv.ParseUint(port, 10, 16); err != nil || n == 0 {

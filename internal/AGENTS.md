@@ -24,8 +24,8 @@ ORM — it's a thin typed proxy in front of the Elasticsearch/OpenSearch REST AP
   `customRoles`.
   `permissions.go` defines the permission set and role resolution (see
   Authentication & authorization below).
-- `internal/elastic`: `Client` is an HTTP wrapper per configured host (TLS/CA
-  support, basic auth to the backend); `Registry` keys clients by host name.
+- `internal/elastic`: `Client` is an HTTP wrapper per configured host (private
+  CA, optional mTLS and Basic auth). `Registry` keys clients by host name.
   `Overview()` aggregates `_cluster/health`, `_cat/indices`, `_cat/nodes`,
   `_cat/shards`, `_alias`, disk watermarks and snapshot coverage into one payload —
   the single call the Overview page and shard matrix poll. Each replica shares
@@ -295,7 +295,9 @@ settings: remote seeds make every node dial an address of the caller's choosing.
   same payload only on explicit save.
   Run `make cluster-test` with Docker Compose, Bash and OpenSSL 3 installed.
   `scripts/test-cluster.sh` uses `tests/cluster/compose.yaml` to start three
-  temporary TLS-enabled OpenSearch nodes. It runs `TestComposeStorage`,
+  temporary OpenSearch nodes. Two require mTLS and reject clients without
+  certificates. `TestComposeOptionalClientTLS` checks the third with and
+  without a certificate. The suite also runs `TestComposeStorage`,
   `TestComposeReplicaLeases`, `TestComposeShardRelocation` and
   `TestComposeReplicas` with two Cerebra processes, then removes the cluster.
 - Other HTTP tests cover overview aggregation, JVM pools, circuit breakers,

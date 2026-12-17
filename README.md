@@ -76,7 +76,7 @@ docker run --rm -p 127.0.0.1:5173:5173 \
   ghcr.io/flant/cerebra:latest
 ```
 
-Omit `CEREBRA_HOST_0_AUTH_USER` and `CEREBRA_HOST_0_AUTH_PASS` if the cluster does not require authentication. Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and sign in as `admin`.
+Omit `CEREBRA_HOST_0_AUTH_USER` and `CEREBRA_HOST_0_AUTH_PASS` if the cluster does not require Basic authentication. For [mutual TLS](docs/configuration.md#mutual-tls), mount the client certificate and key read-only and set `clientCertFile` and `clientKeyFile` on the host. Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and sign in as `admin`.
 
 ### 2. Deploy to Kubernetes with Helm
 

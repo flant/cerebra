@@ -41,7 +41,7 @@ Replace both hostnames and the credentials before installing.
 - Run `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password` (or
   `cerebra hash-password`) and paste the generated bcrypt hash into `passwordHash`.
 - Set the backend username and password under `auth.hostCredentials.search`.
-  Omit `hostCredentials` if the backend accepts anonymous requests.
+  Omit `hostCredentials` if the backend accepts requests without Basic authentication.
 
 Keep `values.yaml` out of version control. Restrict access to this file,
 rendered manifests and Helm release records because they contain credentials.
@@ -79,3 +79,49 @@ on at least one configured cluster.
 - Set `vpa.enabled: true` on clusters with a VerticalPodAutoscaler controller.
   The default `vpa.updatePolicy.updateMode: "Off"` reports recommendations.
   Set it to `"Initial"` to apply recommendations when pods are created.
+
+## Mutual TLS to a cluster
+
+Use a chart and application image that both support `clientCertFile` and
+`clientKeyFile`. When testing from a checkout, point Helm at the local
+`.helm` directory and set `image.repository` and `image.tag` to your build.
+
+Configure each host independently. With `plugins.security.ssl.http.clientauth_mode: OPTIONAL`,
+leave both client paths unset for Basic authentication alone or supply both
+to present a certificate. With `REQUIRE`, both paths are mandatory.
+
+Issue a dedicated client certificate trusted by the REST listener. Keep node and
+admin keys out of Cerebra. Create the Secret in the release namespace before
+installing or upgrading the chart.
+
+```sh
+kubectl -n cerebra create secret generic search-tls \
+  --from-file=ca.crt=root-ca.pem \
+  --from-file=tls.crt=cerebra.pem \
+  --from-file=tls.key=cerebra-key.pem
+```
+
+Add these paths to the existing `search` host and keep its role mappings.
+Keep `auth.hostCredentials.search` if OpenSearch also requires Basic authentication.
+
+```yaml
+hosts:
+  - name: search
+    url: https://search.example.com:9200
+    caCertFile: /etc/search-tls/ca.crt
+    clientCertFile: /etc/search-tls/tls.crt
+    clientKeyFile: /etc/search-tls/tls.key
+    roleMapping:
+      basicUsers: {operator: viewer}
+extraVolumes:
+  - name: search-tls
+    secret:
+      secretName: search-tls
+extraVolumeMounts:
+  - name: search-tls
+    mountPath: /etc/search-tls
+    readOnly: true
+```
+
+Use an unencrypted PEM key. Restart the Cerebra pods after rotating the Secret
+because Cerebra reads these files at startup.
