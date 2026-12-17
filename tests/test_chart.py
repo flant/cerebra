@@ -230,6 +230,17 @@ class ChartTests(unittest.TestCase):
         self.assertIn(volume, pod(r)["volumes"])
         self.assertIn(mount, pod(r)["containers"][0]["volumeMounts"])
 
+    def test_client_tls(self):
+        mount = {"name": "tls", "mountPath": "/etc/tls", "readOnly": True}
+        volume = {"name": "tls", "secret": {"secretName": "existing-client-tls"}}
+        hosts = [dict(name="one", url="https://one.example.test", caCertFile="/etc/tls/ca.crt",
+                      clientCertFile="/etc/tls/tls.crt", clientKeyFile="/etc/tls/tls.key"),
+                 dict(name="two", url="https://two.example.test")]
+        r = render(hosts=hosts, extraVolumes=[volume], extraVolumeMounts=[mount])
+        self.assertEqual(config(r)["hosts"], [dict(host, skipTlsVerify=False) for host in hosts])
+        self.assertIn(volume, pod(r)["volumes"])
+        self.assertIn(mount, pod(r)["containers"][0]["volumeMounts"])
+
     def test_invalid_values(self):
         for values, reason in [
             ({"vpa": {"enabled": "false"}}, "vpa.enabled"),
@@ -241,6 +252,10 @@ class ChartTests(unittest.TestCase):
             ({"metrics": {"enabled": "false"}}, "metrics.enabled"),
             ({"metrics": {"podMonitor": {"enabled": "false"}}}, "metrics.podMonitor.enabled"),
             ({"hosts": [{"name": "one", "url": "https://demo:pass@one.example.test"}]}, "hosts[0].url"),
+            ({"hosts": [{"name": "one", "url": "https://one", "clientCertFile": "/cert"}]}, "must be set together"),
+            ({"hosts": [{"name": "one", "url": "https://one", "clientKeyFile": "/key"}]}, "must be set together"),
+            ({"hosts": [{"name": "one", "url": "http://one", "clientCertFile": "/cert",
+                         "clientKeyFile": "/key"}]}, "require an HTTPS URL"),
             ({"hosts": [{"name": "one", "url": "https://one.example.test"}],
               "auth": {"hostCredentials": {"one": {"username": "demo"}}}}, "auth.hostCredentials[one].password"),
             ({"auth": {"mode": "dex"}}, "auth.mode"),

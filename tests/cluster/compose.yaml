@@ -1,4 +1,4 @@
-# Disposable TLS cluster for the cluster tests. No host ports or persistent data.
+# Disposable mTLS cluster for the cluster tests. No host ports or persistent data.
 x-node: &node
   image: opensearchproject/opensearch:${OPENSEARCH_VERSION:-3.10.1}
   environment: &opensearch-env
@@ -12,6 +12,7 @@ x-node: &node
     plugins.security.ssl.transport.pemkey_filepath: certs/node-key.pem
     plugins.security.ssl.transport.pemtrustedcas_filepath: certs/root-ca.pem
     plugins.security.ssl.http.enabled: "true"
+    plugins.security.ssl.http.clientauth_mode: REQUIRE
     plugins.security.ssl.http.pemcert_filepath: certs/node.pem
     plugins.security.ssl.http.pemkey_filepath: certs/node-key.pem
     plugins.security.ssl.http.pemtrustedcas_filepath: certs/root-ca.pem
@@ -48,9 +49,12 @@ services:
       node.name: opensearch-2
   opensearch-3:
     <<: *node
+    # Keep the shared "opensearch" alias exclusive to the two REQUIRE nodes.
+    networks: [cerebra]
     environment:
       <<: *opensearch-env
       node.name: opensearch-3
+      plugins.security.ssl.http.clientauth_mode: OPTIONAL
 
 networks:
   cerebra:

@@ -3,10 +3,15 @@ package elastic
 import (
 	"compress/gzip"
 	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/tls"
 	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/pem"
 	"errors"
 	"io"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -169,6 +174,104 @@ func TestUpstreamMetricLabels(t *testing.T) {
 	}
 }
 
+func writeTestPEM(t *testing.T, kind string, data []byte) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "test.pem")
+	if err := os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: kind, Bytes: data}), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestBackendMutualTLS(t *testing.T) {
+	pub, key, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	template := &x509.Certificate{
+		Subject: pkix.Name{CommonName: "cerebra"}, SerialNumber: big.NewInt(1),
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, template, template, pub, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clients := x509.NewCertPool()
+	clients.AddCert(cert)
+	server := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !r.TLS.PeerCertificates[0].Equal(cert) {
+			t.Error("unexpected client certificate")
+		}
+		if r.URL.Path == "/basic" {
+			if user, pass, ok := r.BasicAuth(); !ok || user != "service" || pass != "fixture" {
+				t.Error("missing backend service credentials")
+			}
+		} else if r.Header.Get("Authorization") != "" {
+			t.Error("unexpected Authorization header")
+		}
+	}))
+	server.TLS = &tls.Config{ClientAuth: tls.RequireAndVerifyClientCert, ClientCAs: clients}
+	server.StartTLS()
+	defer server.Close()
+
+	serverCA := writeTestPEM(t, "CERTIFICATE", server.Certificate().Raw)
+	host := config.Host{
+		Name: "search", URL: server.URL, CACertFile: serverCA,
+		ClientCertFile: writeTestPEM(t, "CERTIFICATE", der),
+		ClientKeyFile:  writeTestPEM(t, "PRIVATE KEY", keyDER),
+	}
+	connect := func(h config.Host, path string) error {
+		t.Helper()
+		c, err := New(h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.http.CloseIdleConnections()
+		_, err = c.Get(t.Context(), path)
+		return err
+	}
+	if err := connect(host, "cert"); err != nil {
+		t.Fatal(err)
+	}
+	host.Auth = &config.HostAuth{Username: "service", Password: "fixture"}
+	if err := connect(host, "basic"); err != nil {
+		t.Fatal(err)
+	}
+	other := host
+	other.ClientCertFile, other.ClientKeyFile = "", ""
+	if err := connect(other, "basic"); err == nil {
+		t.Fatal("Basic Auth alone passed mutual TLS")
+	}
+	host.CACertFile = ""
+	if err := connect(host, "basic"); err == nil {
+		t.Fatal("client certificate bypassed server verification")
+	}
+	host.SkipTLSVerify = true
+	if err := connect(host, "basic"); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{filepath.Join(t.TempDir(), "missing"), host.ClientCertFile} {
+		bad := host
+		bad.ClientKeyFile = file
+		if _, err := New(bad); err == nil || !strings.Contains(err.Error(), "search") {
+			t.Fatalf("invalid client key %q: %v", file, err)
+		}
+	}
+	host.ClientCertFile = serverCA
+	if _, err := New(host); err == nil {
+		t.Fatal("accepted a certificate with an unrelated private key")
+	}
+}
+
 func TestBackendTrustCredentialsAndTimeout(t *testing.T) {
 	// Only the configured backend account may cross this boundary.
 	upstream := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -188,14 +291,7 @@ func TestBackendTrustCredentialsAndTimeout(t *testing.T) {
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer upstream.Close()
-	cert, err := x509.ParseCertificate(upstream.TLS.Certificates[0].Certificate[0])
-	if err != nil {
-		t.Fatal(err)
-	}
-	path := filepath.Join(t.TempDir(), "ca.pem")
-	if err := os.WriteFile(path, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Raw}), 0600); err != nil {
-		t.Fatal(err)
-	}
+	path := writeTestPEM(t, "CERTIFICATE", upstream.Certificate().Raw)
 	host := config.Host{URL: upstream.URL, CACertFile: path}
 	for _, route := range []string{"anonymous", "authenticated"} {
 		if route == "authenticated" {

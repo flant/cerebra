@@ -4,6 +4,8 @@ hosts:
   - name: dev
     url: https://opensearch:9200
     caCertFile: /etc/cerebra/ca/root-ca.pem
+    clientCertFile: /etc/cerebra/ca/client.pem
+    clientKeyFile: /etc/cerebra/ca/client-key.pem
     auth:
       username: admin
       password: Cerebra-CI-Only!42

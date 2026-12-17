@@ -54,7 +54,8 @@ metrics:
     labels: {}
 
 # Clusters to manage. Set access in `roleMapping`, credentials in `auth.hostCredentials`
-# and mount any private CA at `caCertFile`. Response limits in MiB default to
+# and mount any private CA at `caCertFile`. For HTTPS with mutual TLS, set
+# both client paths to mounted PEM files. Response limits in MiB default to
 # 16 for most requests and shards, and 32 for snapshots.
 hosts: []
 #  - name: "prod"
@@ -64,24 +65,25 @@ hosts: []
 #      defaultMiB: 16
 #      shardsMiB: 16
 #      snapshotsMiB: 32
-#    caCertFile: "/etc/cerebra/ca/prod/ca.crt"
+#    caCertFile: "/etc/search-tls/ca.crt"
+#    clientCertFile: "/etc/search-tls/tls.crt"
+#    clientKeyFile: "/etc/search-tls/tls.key"
 #    roleMapping:
 #      dexGroups: { ops: viewer }
 #      keycloakGroups: { /platform/operators: viewer }
 #      gitlabGroups: { platform/operators: viewer }
 #      basicUsers: { alice: viewer }
 
-# Raw Volume entries, appended as-is to the Deployment - e.g. to mount an
-# OpenSearch cluster's CA cert Secret for a host's caCertFile above.
+# Raw Volume entries appended to the Deployment. Use a dedicated Secret
+# containing the CA bundle, client certificate and unencrypted client key.
 extraVolumes: []
-#  - name: prod-ca
+#  - name: search-tls
 #    secret:
-#      secretName: opendistro-certs
+#      secretName: search-tls
 # Raw VolumeMount entries, matching extraVolumes above.
 extraVolumeMounts: []
-#  - name: prod-ca
-#    mountPath: /etc/cerebra/ca/prod/ca.crt
-#    subPath: ca.crt
+#  - name: search-tls
+#    mountPath: /etc/search-tls
 #    readOnly: true
 
 thresholds:
@@ -124,7 +126,7 @@ auth:
   basicUsers: []
   #  - username: "admin"
   #    passwordHash: "$2a$10$..."
-  # Backend credentials keyed by `hosts[].name`. Omit the entry to send requests without authentication.
+  # Backend Basic credentials keyed by `hosts[].name`. Omit the entry to skip the Authorization header.
   hostCredentials: {}
   #  prod:
   #    username: "admin"

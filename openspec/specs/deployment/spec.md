@@ -37,7 +37,7 @@ Verification: `test_config_and_secret` checks mounted files and credential sourc
 
 #### Scenario: ConfigMap contents
 - **WHEN** the chart renders
-- **THEN** the ConfigMap holds ports, metrics enablement, hosts (name, URL, `skipTlsVerify`, optional `caCertFile`, `roleMapping` and `responseLimits`), thresholds, snapshot cache settings, OIDC issuers, redirect URLs, optional scopes and discovery hosts, session timeouts, cookie security and custom roles
+- **THEN** the ConfigMap holds ports, metrics enablement, hosts (name, URL, `skipTlsVerify`, optional `caCertFile`, `clientCertFile`, `clientKeyFile`, `roleMapping` and `responseLimits`), thresholds, snapshot cache settings, OIDC issuers, redirect URLs, optional scopes and discovery hosts, session timeouts, cookie security and custom roles
 
 ### Requirement: Backend credentials are matched by host name
 The system SHALL read per-host backend credentials from `auth.hostCredentials` keyed by host name, not list index, giving a host without an entry no `Authorization` header, and require both username and password when an entry exists.
@@ -172,6 +172,23 @@ Verification: `test_ca` checks the Secret mount. `TestBackendTrustCredentialsAnd
 #### Scenario: Internal CA
 - **WHEN** a host sets `caCertFile` and the volume is mounted
 - **THEN** cerebra trusts that CA in addition to the system store
+
+### Requirement: Mutual TLS per cluster
+The chart and Cerebra SHALL accept `clientCertFile` and `clientKeyFile` together on HTTPS hosts only. The chart SHALL render only paths. Cerebra SHALL load a matching PEM pair at startup and present the certificate on request independently of server verification and Basic authentication.
+
+Verification: `test_client_tls`, `test_invalid_values`, `TestLoadClientTLS`, `TestBackendMutualTLS` and `make cluster-test` including `TestComposeOptionalClientTLS`.
+
+#### Scenario: OpenSearch requires a client certificate and Basic authentication
+- **WHEN** the REST listener requires a trusted client certificate and the host also has service credentials
+- **THEN** Cerebra presents its certificate during the handshake and sends the Basic credentials with the HTTP request
+
+#### Scenario: OpenSearch accepts optional client certificates
+- **WHEN** a host uses Basic authentication with an `OPTIONAL` REST listener
+- **THEN** Cerebra can connect with or without a configured client certificate
+
+#### Scenario: A replacement host has the same name
+- **WHEN** `CEREBRA_HOSTS` replaces a configured host
+- **THEN** the replacement inherits no client certificate or key
 
 ### Requirement: Read-only vulnerability checks
 GitHub Actions SHALL check Go and npm independently on relevant pull requests, weekly and on manual runs. The checks SHALL leave dependencies unchanged and open no pull requests.

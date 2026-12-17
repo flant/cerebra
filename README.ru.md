@@ -76,7 +76,7 @@ docker run --rm -p 127.0.0.1:5173:5173 \
   ghcr.io/flant/cerebra:latest
 ```
 
-Если кластер отвечает без авторизации, переменные `CEREBRA_HOST_0_AUTH_USER` и `CEREBRA_HOST_0_AUTH_PASS` не передаём. После старта открываем [http://127.0.0.1:5173](http://127.0.0.1:5173) и входим под `admin`.
+Если кластер не требует Basic Auth, переменные `CEREBRA_HOST_0_AUTH_USER` и `CEREBRA_HOST_0_AUTH_PASS` не передаём. Для [mTLS](docs/configuration.md#mutual-tls) монтируем клиентский сертификат и ключ только для чтения и указываем пути в `clientCertFile` и `clientKeyFile` у нужного кластера. После старта открываем [http://127.0.0.1:5173](http://127.0.0.1:5173) и входим под `admin`.
 
 ### 2. Выкат в Kubernetes через Helm
 

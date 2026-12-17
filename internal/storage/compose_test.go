@@ -21,6 +21,7 @@ func TestComposeStorage(t *testing.T) {
 	}
 	c, err := elastic.New(config.Host{
 		URL: "https://opensearch:9200", CACertFile: "/etc/cerebra/ca/root-ca.pem",
+		ClientCertFile: os.Getenv("CEREBRA_STORAGE_CLIENT_CERT"), ClientKeyFile: os.Getenv("CEREBRA_STORAGE_CLIENT_KEY"),
 		Auth: &config.HostAuth{Username: os.Getenv("CEREBRA_STORAGE_USER"), Password: os.Getenv("CEREBRA_STORAGE_PASSWORD")},
 	})
 	if err != nil {

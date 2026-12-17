@@ -67,7 +67,7 @@ Open [the Vite server](http://127.0.0.1:5174). It forwards `/api` and `/auth` wi
 | `make test` | Go unit and HTTP tests with the race detector, OpenSpec verification references |
 | `make chart-test` | Strict Helm lint and render tests with synthetic values |
 | `make ui-test` | Playwright layout, interaction and contrast checks in Docker |
-| `make cluster-test` | Three temporary TLS-enabled OpenSearch nodes and two Cerebra processes, including leases and shard relocation |
+| `make cluster-test` | Two OpenSearch nodes use `REQUIRE`, one uses `OPTIONAL`. CI and local runs check connections with and without a certificate, then exercise storage, leases, shard relocation and two Cerebra replicas with mTLS and Basic authentication. |
 | `make test-all` | All of the above and the full compatibility matrix |
 
 Run `python3 -B .github/test_releases.py` to check version selection, PR scopes and release configurations offline. CI runs these tests in the `changes` job.

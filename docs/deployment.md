@@ -20,7 +20,9 @@ if [ ! -e "$CEREBRA_DIR/config.yaml" ]; then
 fi
 ```
 
-Edit `$CEREBRA_DIR/config.yaml`. Replace the cluster URLs, issuers, callback URLs and group mappings. Remove unused providers. The container user needs read access to the mounted configuration and any CA files.
+Edit `$CEREBRA_DIR/config.yaml`. Replace the cluster URLs, issuers, callback URLs and group mappings. Remove unused providers. The container user needs read access to the mounted configuration and any TLS files.
+
+For [mutual TLS](configuration.md#mutual-tls), place `ca.crt`, `tls.crt` and `tls.key` in a private `$CEREBRA_DIR/search-tls` directory. Add `--mount "type=bind,src=$CEREBRA_DIR/search-tls,dst=/etc/search-tls,readonly"` to the Docker command below and set the three paths on the matching host. Use a build that supports the client certificate fields.
 
 Create a private `$CEREBRA_DIR/secrets.env` file with one `NAME=value` per line. Docker reads the values literally, so omit shell quotes and `export`. For the example with all three providers, replace the placeholders below. Generate the signing key once with `openssl rand -base64 32` and keep it across restarts.
 
@@ -57,13 +59,13 @@ Use the published OCI chart with Helm 3 (or pass the local `.helm` directory fro
 
 1. Save a private copy of the example as `$HOME/.config/cerebra/values.yaml` outside the repository. Replace the ingress and backend hostnames. Create the `cerebra` namespace or use an existing one.
 2. Provide a TLS Secret named `cerebra-tls` in that namespace, or set `ingress.clusterIssuer` when cert-manager and a suitable ClusterIssuer are available. With `nameOverride`, the Secret name becomes `<name>-tls`.
-3. Create the `search-ca` Secret from your CA bundle. For a publicly trusted backend, remove `caCertFile`, `extraVolumes` and `extraVolumeMounts` together and skip this command.
+3. For mutual TLS, follow the [client Secret example](../.helm/README.md#mutual-tls-to-a-cluster) in place of this step. For server verification alone, create the `search-ca` Secret from your CA bundle. For a publicly trusted backend without client certificates, remove `caCertFile`, `extraVolumes` and `extraVolumeMounts` together and skip this command.
 
 ```sh
 kubectl -n cerebra create secret generic search-ca --from-file=ca.crt=./ca.crt
 ```
 
-4. In the same `values.yaml`, replace `changeme-signing-key` with the output of `openssl rand -base64 32`. Run `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password` (or `cerebra hash-password`) and paste the bcrypt hash into `auth.basicUsers[0].passwordHash`. Fill in `auth.hostCredentials.search` or omit `hostCredentials` for anonymous backend access. See the [complete chart example](../.helm/README.md#install).
+4. In the same `values.yaml`, replace `changeme-signing-key` with the output of `openssl rand -base64 32`. Run `docker run --rm -it ghcr.io/flant/cerebra:latest hash-password` (or `cerebra hash-password`) and paste the bcrypt hash into `auth.basicUsers[0].passwordHash`. Set `auth.hostCredentials.search` if the cluster requires Basic authentication. Otherwise omit `hostCredentials`. See the [complete chart example](../.helm/README.md#install).
 5. Restrict access to `values.yaml`, Helm release records and rendered manifests. The following command checks the chart locally and discards the output to keep credentials out of the terminal.
 
 ```sh
@@ -89,7 +91,7 @@ Use `replicaCount` to scale. Keep provider settings, role mappings, public hostn
 
 Grant the [storage permissions](permissions.md#backend-service-account) needed for settings and template changes even on a single pod. Synchronize node clocks for cookie and [lease expiry](architecture.md#coordinated-writes).
 
-Chart-managed ConfigMap and Secret changes trigger a rollout. Restart pods after replacing an externally mounted CA. Rotating the signing key invalidates sessions. During a rolling change, pods with different keys can reject each other's cookies.
+Chart-managed ConfigMap and Secret changes trigger a rollout. Restart pods after replacing an externally mounted CA, client certificate or key. Rotating the signing key invalidates sessions. During a rolling change, pods with different keys can reject each other's cookies.
 
 ## Monitoring
 
@@ -103,7 +105,8 @@ Keep the health port private. The chart exposes only the application port on the
 
 | Symptom | First checks |
 | --- | --- |
-| Process exits at startup | Inspect JSON logs for unknown YAML keys, missing secrets, unreadable CA files or port conflicts. |
+| Process exits at startup | Inspect JSON logs for unknown YAML keys, missing secrets, unreadable TLS files, mismatched key pairs or port conflicts. |
+| TLS alert `certificate required` | Check both client file paths on the selected host, the client certificate chain and the CA trusted by the REST listener. Check whether `CEREBRA_HOSTS` replaced the host. |
 | Login loops or returns 403 | Check HTTPS, the forwarded Host, shared signing key, callback URL and exact username or group mapping. Inspect the selected cluster's role. |
 | Overview fails with 502 | Check backend reachability, certificate trust, service account grants, response limits and the 30-second timeout. |
 | Settings or template save returns 409 | Check competing writers and stale template revisions. Reload current state before retrying. |

@@ -30,8 +30,17 @@ data:
         responseLimits:{{ toYaml . | nindent 10 }}
         {{- end }}
         {{- with .caCertFile }}
-        {{- /* The file itself comes from extraVolumes/extraVolumeMounts in values.yaml, not from this chart. */}}
         caCertFile: {{ . | quote }}
+        {{- end }}
+        {{- if or .clientCertFile .clientKeyFile }}
+        {{- if not (and .clientCertFile .clientKeyFile) }}
+        {{- fail (printf "hosts[%d]: clientCertFile and clientKeyFile must be set together" $i) }}
+        {{- end }}
+        {{- if not (hasPrefix "https://" (lower .url)) }}
+        {{- fail (printf "hosts[%d]: clientCertFile and clientKeyFile require an HTTPS URL" $i) }}
+        {{- end }}
+        clientCertFile: {{ .clientCertFile | quote }}
+        clientKeyFile: {{ .clientKeyFile | quote }}
         {{- end }}
       {{- end }}
     heapWarnPercent: {{ .Values.thresholds.heapWarnPercent }}

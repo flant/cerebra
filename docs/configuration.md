@@ -64,9 +64,11 @@ Use distinct available ports in 1–65535. Both must bind before startup succeed
 | --- | --- | --- |
 | `name` | string | Required, nonempty and unique. Used in UI routes and as the metrics host label. Choose a short stable name such as `search-east`. |
 | `url` | string | Required HTTP(S) URL with a hostname. No user info, query, fragment or spaces. An explicit port must be 1–65535. Accessible users can see this URL. |
-| `auth.username`, `auth.password` | strings | Omit `auth` for anonymous access. Otherwise use the backend service credentials. |
+| `auth.username`, `auth.password` | strings | Backend Basic credentials. Omit `auth` to send no Authorization header. |
 | `caCertFile` | string | Empty. Path to a PEM CA bundle added to system roots inside the running process. |
-| `skipTlsVerify` | boolean | `false`. Setting it to `true` bypasses certificate verification and takes precedence over `caCertFile`. |
+| `clientCertFile` | string | Empty. Path to the PEM client certificate, followed by any intermediate certificates. Requires HTTPS and `clientKeyFile`. |
+| `clientKeyFile` | string | Empty. Path to the matching unencrypted PEM private key. Requires `clientCertFile`. |
+| `skipTlsVerify` | boolean | `false`. Setting it to `true` bypasses server verification and takes precedence over `caCertFile`. The client still presents its configured certificate when requested. |
 | `roleMapping.basicUsers` | string map | Empty. Local username to role. |
 | `roleMapping.dexGroups`, `roleMapping.keycloakGroups`, `roleMapping.gitlabGroups` | string maps | Empty. Exact group claim to role for that provider. |
 | `responseLimits.defaultMiB` | integer | 16 MiB for ordinary cluster responses. |
@@ -74,6 +76,34 @@ Use distinct available ports in 1–65535. Both must bind before startup succeed
 | `responseLimits.snapshotsMiB` | integer | 32 MiB for `_snapshot` and its subpaths. |
 
 Each size applies to one decompressed reply. Zero selects the default. Negative values and values above 8,796,093,022,207 MiB fail validation. Increase only the affected limit and check memory use under concurrent requests.
+
+### Mutual TLS
+
+For a cluster that requires a client certificate, configure both files on that host.
+Use a URL whose hostname appears in the server certificate's subject alternative names.
+
+```yaml
+hosts:
+  - name: search
+    url: https://search.example.com:9200
+    caCertFile: /etc/search-tls/ca.crt
+    clientCertFile: /etc/search-tls/tls.crt
+    clientKeyFile: /etc/search-tls/tls.key
+    roleMapping:
+      basicUsers: {operator: viewer}
+```
+
+`caCertFile` lets Cerebra verify a private server CA. The cluster must trust the issuer of the client certificate. Cerebra loads the pair at startup and stops if either file is unreadable or the key does not match. Restart each replica after rotation.
+
+Choose the files for each host according to the OpenSearch REST listener's [client authentication mode](https://docs.opensearch.org/latest/security/configuration/tls/#advanced-client-authentication). Hosts with different modes can share one Cerebra configuration.
+
+| `plugins.security.ssl.http.clientauth_mode` | Cerebra host settings |
+| --- | --- |
+| `REQUIRE` | Set both client paths. A password alone cannot complete the TLS handshake. |
+| `OPTIONAL` | Leave both client paths unset for Basic authentication alone, or set both to present a certificate. |
+| `NONE` | Leave both client paths unset. |
+
+Keep the backend Basic credentials if OpenSearch uses them to identify the service account. For certificate-only sign-in to the cluster, configure [client certificate authentication and role mappings](https://docs.opensearch.org/latest/security/authentication-backends/client-auth/) in OpenSearch. Cerebra's own user sign-in and role mappings stay separate.
 
 ## Sign-in and sessions
 
@@ -125,7 +155,7 @@ The server reads only the overrides below. Empty values have no effect. Set port
 | `CEREBRA_AUTH_GITLAB_CLIENT_ID`, `CEREBRA_AUTH_GITLAB_CLIENT_SECRET` | Override the GitLab fields independently. |
 
 > [!IMPORTANT]
-> `CEREBRA_HOSTS` preserves only the matching YAML entry's `roleMapping` and `responseLimits`. It drops backend credentials, `caCertFile` and `skipTlsVerify`. When using a private CA, keep the host list in YAML and inject only credentials.
+> `CEREBRA_HOSTS` preserves only the matching YAML entry's `roleMapping` and `responseLimits`. It drops backend credentials, `caCertFile`, `clientCertFile`, `clientKeyFile` and `skipTlsVerify`. For private CAs or mutual TLS, keep the host list in YAML and inject only Basic credentials.
 
 For example, with [multi-cluster.yaml](examples/multi-cluster.yaml), `CEREBRA_HOST_0_AUTH_USER` and `CEREBRA_HOST_0_AUTH_PASS` belong to `production`. Reordering the list changes that association. `CEREBRA_API_TARGET` is a Vite development setting only.
 
@@ -139,6 +169,7 @@ The chart [renders YAML](../.helm/templates/05-cm.yaml) and [injects secrets](..
 | `host` | Uses the application bind default. |
 | Top-level resource thresholds | `thresholds.<key>` |
 | `hosts[].auth` | `auth.hostCredentials.<host name>` |
+| `hosts[].caCertFile`, `hosts[].clientCertFile`, `hosts[].clientKeyFile` | Same keys with [read-only Secret mounts](../.helm/README.md#mutual-tls-to-a-cluster). |
 | Provider `redirectUrl` | Derived from `ingress.host` and provider callback path. |
 | `snapshotCache.progressPollSeconds` | Uses the application default. The other three cache keys are exposed. |
 | `metrics.enabled` | Same key. `metrics.podMonitor` configures Kubernetes discovery separately. |

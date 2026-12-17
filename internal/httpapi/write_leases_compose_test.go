@@ -6,29 +6,11 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
 	"time"
 
-	"github.com/flant/cerebra/internal/config"
-	"github.com/flant/cerebra/internal/elastic"
 	"github.com/flant/cerebra/internal/storage"
 )
-
-func composeRegistry(t *testing.T) *elastic.Registry {
-	t.Helper()
-	if os.Getenv("CEREBRA_STORAGE_COMPOSE_TEST") != "1" {
-		t.Skip("requires the local Compose network and credentials")
-	}
-	reg, err := elastic.NewRegistry([]config.Host{{
-		Name: "test", URL: "https://opensearch:9200", CACertFile: "/etc/cerebra/ca/root-ca.pem",
-		Auth: &config.HostAuth{Username: os.Getenv("CEREBRA_STORAGE_USER"), Password: os.Getenv("CEREBRA_STORAGE_PASSWORD")},
-	}})
-	if err != nil {
-		t.Fatal(err)
-	}
-	return reg
-}
 
 func TestComposeReplicaLeases(t *testing.T) {
 	reg := composeRegistry(t)
