@@ -19,7 +19,7 @@ flowchart TD
 
 [The entry point](../cmd/cerebra/main.go) loads configuration, constructs one client per host, then binds the application and health listeners. On shutdown it drains the health listener first. The [embedded frontend](../web/embed.go) serves the Vite build and handles SPA navigation. The browser calls same-origin endpoints through the [TypeScript client](../web/frontend/src/api/client.ts).
 
-The server exposes specific operations. [Route handlers](../internal/httpapi/server.go) select the configured cluster by name and check permissions before calling Elasticsearch or OpenSearch. API bodies have a 1 MiB limit. Cluster clients apply a 30-second HTTP timeout, reject redirects and limit decompressed response sizes.
+The server exposes specific operations. [Route handlers](../internal/httpapi/server.go) select the configured cluster by name and check permissions before calling Elasticsearch or OpenSearch. API bodies have a 1 MiB limit. Cluster clients apply the host's `requestTimeoutSeconds` (30 by default), reject redirects and limit decompressed response sizes.
 
 ## Sign-in and authorization
 

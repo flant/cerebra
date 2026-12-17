@@ -50,7 +50,7 @@ From the directory containing `values.yaml`, run the following command.
 
 ```sh
 helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
-  --version 0.1.2 --namespace cerebra \
+  --version 0.1.3 --namespace cerebra \
   -f values.yaml --wait
 ```
 
@@ -62,6 +62,9 @@ on at least one configured cluster.
 
 ## Deployment options
 
+- Set `hosts[].requestTimeoutSeconds` to change the timeout for all requests to
+  one cluster. Omit it or use zero for 30 seconds. For a large snapshot
+  repository, try 120 seconds and check the ingress timeout as well.
 - Leave `ingress.host` empty to use only the ClusterIP Service. Set
   `ingress.clusterIssuer` to request a certificate from cert-manager.
   For OIDC, set `ingress.host` to the hostname users visit over HTTPS.
@@ -91,8 +94,8 @@ leave both client paths unset for Basic authentication alone or supply both
 to present a certificate. With `REQUIRE`, both paths are mandatory.
 
 Issue a dedicated client certificate trusted by the REST listener. Keep node and
-admin keys out of Cerebra. Create the Secret in the release namespace before
-installing or upgrading the chart.
+admin keys out of Cerebra. Use [cert-manager](#issue-client-certificates-with-cert-manager)
+or create the Secret in the release namespace before installing or upgrading the chart.
 
 ```sh
 kubectl -n cerebra create secret generic search-tls \
@@ -125,3 +128,55 @@ extraVolumeMounts:
 
 Use an unencrypted PEM key. Restart the Cerebra pods after rotating the Secret
 because Cerebra reads these files at startup.
+
+### Issue client certificates with cert-manager
+
+Install cert-manager and configure an issuer trusted by the cluster's REST
+listener. The example uses a ClusterIssuer named `selfsigned`. Check its
+actual signing CA. A [SelfSigned issuer](https://cert-manager.io/docs/configuration/selfsigned/)
+alone does not establish trust in OpenSearch.
+
+Each entry in `clientCertificates` requests a [Certificate](https://cert-manager.io/docs/usage/certificate/)
+with `digital signature` and `client auth` usages, independently of Ingress TLS.
+The Secret name defaults to the Certificate name. For an issuer in the release
+namespace, set `issuerRef.kind: Issuer`.
+
+```yaml
+clientCertificates:
+  - name: cerebra-client
+    commonName: cerebra
+    issuerRef:
+      kind: ClusterIssuer
+      name: selfsigned
+hosts:
+  - name: search
+    url: https://opendistro:9200
+    requestTimeoutSeconds: 120
+    caCertFile: /etc/search-ca/ca.crt
+    clientCertFile: /etc/search-client/tls.crt
+    clientKeyFile: /etc/search-client/tls.key
+    roleMapping:
+      basicUsers: {operator: viewer}
+extraVolumes:
+  - name: search-client
+    secret:
+      secretName: cerebra-client
+  - name: search-ca
+    secret:
+      secretName: search-ca
+extraVolumeMounts:
+  - name: search-client
+    mountPath: /etc/search-client
+    readOnly: true
+  - name: search-ca
+    mountPath: /etc/search-ca
+    readOnly: true
+```
+
+Provide the server CA in a separate `search-ca` Secret with a `ca.crt` key.
+For a publicly trusted server omit that volume, mount and `caCertFile`.
+Keep existing client mounts if they already point to the requested Secret.
+When replacing a custom template, remove the duplicate Certificate definition.
+
+After installation check `kubectl -n cerebra wait --for=condition=Ready certificate/cerebra-client --timeout=120s`.
+Restart Cerebra pods after cert-manager renews the Secret.

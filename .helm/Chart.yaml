@@ -2,8 +2,8 @@ apiVersion: v2
 name: cerebra
 description: Web console for operating Elasticsearch and OpenSearch clusters
 type: application
-version: 0.1.2
-appVersion: "0.1.2"
+version: 0.1.3
+appVersion: "0.1.3"
 home: https://github.com/flant/cerebra
 icon: https://raw.githubusercontent.com/flant/cerebra/main/web/frontend/public/favicon.svg
 sources:

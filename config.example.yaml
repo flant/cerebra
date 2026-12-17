@@ -13,6 +13,9 @@ metrics:
 hosts:
   - name: "Local cluster"
     url: "http://localhost:9200"
+    # Per cluster request, including the response body. Zero or omitted = 30s.
+    # For slow snapshot listings, try 120 on the affected host.
+    # requestTimeoutSeconds: 30
     # Per response after decompression. Zero selects the defaults below.
     # responseLimits:
     #   defaultMiB: 16

@@ -49,13 +49,22 @@ Verification: `TestAPIMiddleware` checks both small and oversized requests.
 - **THEN** the body is not accepted and no backend call is made
 
 ### Requirement: Server timeouts bound slow clients
-The system SHALL give the main listener a 10 second header timeout, a 30 second read timeout and a 2 minute idle timeout, give the health listener a 10 second header timeout, and cap each outbound request to a backend at 30 seconds. There is no write timeout on the main listener.
+The main listener SHALL use a 10 second header timeout, a 30 second read timeout, a 2 minute idle timeout and no write timeout. The health listener SHALL use a 10 second header timeout.
 
 Verification: `TestListenerTimeouts`, `TestBackendTrustCredentialsAndTimeout` and `TestFaultUnknownMutationOutcomeIsNotReplayed`.
 
 #### Scenario: Slow header
 - **WHEN** a client trickles request headers for longer than 10 seconds
 - **THEN** the connection is closed
+
+### Requirement: Per-host cluster request timeout
+Cerebra SHALL bound each backend request and each Overview load by `hosts[].requestTimeoutSeconds`. Zero or omission SHALL select 30 seconds. Negative or overflowing values SHALL fail validation. A host replacement by name SHALL retain the timeout.
+
+Verification: `TestHostRequestTimeout`, `TestBackendTrustCredentialsAndTimeout`, `TestSlowSnapshotListing` and `test_request_timeout`.
+
+#### Scenario: Slow repository
+- **WHEN** a host allows 120 seconds and its snapshot listing takes 75 seconds
+- **THEN** the request succeeds and the default for other hosts remains 30 seconds
 
 ### Requirement: Index names in paths must denote exactly one literal index
 The system SHALL reject with 400 any `{index}` that is empty, >255 bytes, `.`, `..`, `_`/`+`/`-`-prefixed, or contains `*`, `,`, `:`, delimiters, `%`, spaces or control characters, and SHALL refuse cluster security indices (`.opendistro_security`, `.security*`) with 403.

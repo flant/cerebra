@@ -23,6 +23,14 @@ data:
       - name: {{ .name | quote }}
         url: {{ .url | quote }}
         skipTlsVerify: {{ .skipTlsVerify | default false }}
+        {{- if ne .requestTimeoutSeconds nil }}
+        {{- /* A full cache refresh must fit twice this many seconds in a Go time.Duration. */}}
+        {{- $seconds := toJson .requestTimeoutSeconds }}
+        {{- if or (not (regexMatch "^(0|[1-9][0-9]{0,9})$" $seconds)) (gt (int64 $seconds) 4611686018) }}
+        {{- fail (printf "hosts[%d].requestTimeoutSeconds must be an integer between 0 and 4611686018" $i) }}
+        {{- end }}
+        requestTimeoutSeconds: {{ $seconds }}
+        {{- end }}
         {{- if ne .roleMapping nil }}
         roleMapping:{{ toYaml .roleMapping | nindent 10 }}
         {{- end }}

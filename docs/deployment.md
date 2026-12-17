@@ -7,7 +7,7 @@ For a disposable local stack, follow the [quick start](quickstart.md). For an ex
 Pull the published multi-platform image from GitHub Container Registry (`linux/amd64` and `linux/arm64`). The image contains a static Linux binary and the bundled UI, runs as UID 65532, and expects the configuration file at `/etc/cerebra/config.yaml`. To build from source instead, see [development](development.md#build-the-binary).
 
 ```sh
-docker pull ghcr.io/flant/cerebra:0.1.2
+docker pull ghcr.io/flant/cerebra:0.1.3
 ```
 
 Copy the [multi-cluster example](examples/multi-cluster.yaml) outside the checkout. The command keeps any existing configuration.
@@ -44,7 +44,7 @@ Stop the [local demo](quickstart.md#stop-and-remove-the-demo) first if it owns t
 docker run -d --name cerebra --read-only --cap-drop ALL \
   --env-file "$CEREBRA_DIR/secrets.env" \
   --mount "type=bind,src=$CEREBRA_DIR/config.yaml,dst=/etc/cerebra/config.yaml,readonly" \
-  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 ghcr.io/flant/cerebra:0.1.2
+  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 ghcr.io/flant/cerebra:0.1.3
 curl --retry 10 --retry-delay 1 --retry-all-errors --max-time 3 \
   -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/healthz
 ```
@@ -59,7 +59,7 @@ Use the published OCI chart with Helm 3 (or pass the local `.helm` directory fro
 
 1. Save a private copy of the example as `$HOME/.config/cerebra/values.yaml` outside the repository. Replace the ingress and backend hostnames. Create the `cerebra` namespace or use an existing one.
 2. Provide a TLS Secret named `cerebra-tls` in that namespace, or set `ingress.clusterIssuer` when cert-manager and a suitable ClusterIssuer are available. With `nameOverride`, the Secret name becomes `<name>-tls`.
-3. For mutual TLS, follow the [client Secret example](../.helm/README.md#mutual-tls-to-a-cluster) in place of this step. For server verification alone, create the `search-ca` Secret from your CA bundle. For a publicly trusted backend without client certificates, remove `caCertFile`, `extraVolumes` and `extraVolumeMounts` together and skip this command.
+3. For mutual TLS, use an [existing client Secret](../.helm/README.md#mutual-tls-to-a-cluster) or [request a client certificate from cert-manager](../.helm/README.md#issue-client-certificates-with-cert-manager). For server verification alone, create the `search-ca` Secret from your CA bundle. For a publicly trusted backend without client certificates, remove `caCertFile`, `extraVolumes` and `extraVolumeMounts` together and skip this command.
 
 ```sh
 kubectl -n cerebra create secret generic search-ca --from-file=ca.crt=./ca.crt
@@ -70,14 +70,14 @@ kubectl -n cerebra create secret generic search-ca --from-file=ca.crt=./ca.crt
 
 ```sh
 VALUES="$HOME/.config/cerebra/values.yaml"
-helm template cerebra oci://ghcr.io/flant/charts/cerebra --version 0.1.2 -n cerebra -f "$VALUES" >/dev/null
+helm template cerebra oci://ghcr.io/flant/charts/cerebra --version 0.1.3 -n cerebra -f "$VALUES" >/dev/null
 ```
 
 6. After checking the target Kubernetes context and namespace, install or upgrade the release in the same shell.
 
 ```sh
 helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
-  --version 0.1.2 -n cerebra -f "$VALUES" --wait
+  --version 0.1.3 -n cerebra -f "$VALUES" --wait
 kubectl -n cerebra rollout status deployment/cerebra
 ```
 
@@ -108,7 +108,8 @@ Keep the health port private. The chart exposes only the application port on the
 | Process exits at startup | Inspect JSON logs for unknown YAML keys, missing secrets, unreadable TLS files, mismatched key pairs or port conflicts. |
 | TLS alert `certificate required` | Check both client file paths on the selected host, the client certificate chain and the CA trusted by the REST listener. Check whether `CEREBRA_HOSTS` replaced the host. |
 | Login loops or returns 403 | Check HTTPS, the forwarded Host, shared signing key, callback URL and exact username or group mapping. Inspect the selected cluster's role. |
-| Overview fails with 502 | Check backend reachability, certificate trust, service account grants, response limits and the 30-second timeout. |
+| Overview fails with 502 | Check backend reachability, certificate trust, service account grants, response limits and the host's `requestTimeoutSeconds`. |
+| Snapshot list times out awaiting headers | Check [slow snapshot listings](snapshots.md#slow-snapshot-listings) and proxy timeouts. |
 | Settings or template save returns 409 | Check competing writers and stale template revisions. Reload current state before retrying. |
 | Write lease returns 503 | Inspect access to the hidden alias and backing index, index blocks and cluster health. Do not delete the lock index to force a retry. |
 | Grafana shows no data | Check scrape targets, PodMonitor labels, port access, metrics enablement and the selected job. |

@@ -64,6 +64,7 @@ Use distinct available ports in 1–65535. Both must bind before startup succeed
 | --- | --- | --- |
 | `name` | string | Required, nonempty and unique. Used in UI routes and as the metrics host label. Choose a short stable name such as `search-east`. |
 | `url` | string | Required HTTP(S) URL with a hostname. No user info, query, fragment or spaces. An explicit port must be 1–65535. Accessible users can see this URL. |
+| `requestTimeoutSeconds` | integer | 30 seconds per request, including the response body. Zero selects the default. Applies to reads and writes for this host and the overall Overview request. |
 | `auth.username`, `auth.password` | strings | Backend Basic credentials. Omit `auth` to send no Authorization header. |
 | `caCertFile` | string | Empty. Path to a PEM CA bundle added to system roots inside the running process. |
 | `clientCertFile` | string | Empty. Path to the PEM client certificate, followed by any intermediate certificates. Requires HTTPS and `clientKeyFile`. |
@@ -155,7 +156,7 @@ The server reads only the overrides below. Empty values have no effect. Set port
 | `CEREBRA_AUTH_GITLAB_CLIENT_ID`, `CEREBRA_AUTH_GITLAB_CLIENT_SECRET` | Override the GitLab fields independently. |
 
 > [!IMPORTANT]
-> `CEREBRA_HOSTS` preserves only the matching YAML entry's `roleMapping` and `responseLimits`. It drops backend credentials, `caCertFile`, `clientCertFile`, `clientKeyFile` and `skipTlsVerify`. For private CAs or mutual TLS, keep the host list in YAML and inject only Basic credentials.
+> `CEREBRA_HOSTS` preserves only the matching YAML entry's `roleMapping`, `requestTimeoutSeconds` and `responseLimits`. It drops backend credentials, `caCertFile`, `clientCertFile`, `clientKeyFile` and `skipTlsVerify`. For private CAs or mutual TLS, keep the host list in YAML and inject only Basic credentials.
 
 For example, with [multi-cluster.yaml](examples/multi-cluster.yaml), `CEREBRA_HOST_0_AUTH_USER` and `CEREBRA_HOST_0_AUTH_PASS` belong to `production`. Reordering the list changes that association. `CEREBRA_API_TARGET` is a Vite development setting only.
 
@@ -169,6 +170,7 @@ The chart [renders YAML](../.helm/templates/05-cm.yaml) and [injects secrets](..
 | `host` | Uses the application bind default. |
 | Top-level resource thresholds | `thresholds.<key>` |
 | `hosts[].auth` | `auth.hostCredentials.<host name>` |
+| `hosts[].requestTimeoutSeconds` | Same key. See [slow snapshot listings](snapshots.md#slow-snapshot-listings). |
 | `hosts[].caCertFile`, `hosts[].clientCertFile`, `hosts[].clientKeyFile` | Same keys with [read-only Secret mounts](../.helm/README.md#mutual-tls-to-a-cluster). |
 | Provider `redirectUrl` | Derived from `ingress.host` and provider callback path. |
 | `snapshotCache.progressPollSeconds` | Uses the application default. The other three cache keys are exposed. |

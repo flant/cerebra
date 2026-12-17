@@ -37,7 +37,7 @@ Verification: `test_config_and_secret` checks mounted files and credential sourc
 
 #### Scenario: ConfigMap contents
 - **WHEN** the chart renders
-- **THEN** the ConfigMap holds ports, metrics enablement, hosts (name, URL, `skipTlsVerify`, optional `caCertFile`, `clientCertFile`, `clientKeyFile`, `roleMapping` and `responseLimits`), thresholds, snapshot cache settings, OIDC issuers, redirect URLs, optional scopes and discovery hosts, session timeouts, cookie security and custom roles
+- **THEN** the ConfigMap holds ports, metrics enablement, hosts (name, URL, `skipTlsVerify`, optional `caCertFile`, `clientCertFile`, `clientKeyFile`, `requestTimeoutSeconds`, `roleMapping` and `responseLimits`), thresholds, snapshot cache settings, OIDC issuers, redirect URLs, optional scopes and discovery hosts, session timeouts, cookie security and custom roles
 
 ### Requirement: Backend credentials are matched by host name
 The system SHALL read per-host backend credentials from `auth.hostCredentials` keyed by host name, not list index, giving a host without an entry no `Authorization` header, and require both username and password when an entry exists.
@@ -81,13 +81,13 @@ Verification: `test_oidc`, `TestRoleForGroups` and `TestDexLoginFlow`.
 - **THEN** no DexClient is rendered and the credentials come from the Secret
 
 ### Requirement: Ingress and certificate
-With `ingress.host` set, the chart SHALL expose the Service through a TLS Ingress at prefix `/` using Secret `<name>-tls`. It SHALL request a Certificate only when a ClusterIssuer is specified. OIDC callbacks require the host.
+With `ingress.host` set, the chart SHALL expose the Service through a TLS Ingress at prefix `/` using Secret `<name>-tls`. It SHALL request a server Certificate only when `ingress.clusterIssuer` is specified. OIDC callbacks require the host.
 
 Verification: `test_ingress` and `test_invalid_values`. After deployment, confirm that the Certificate for the configured hostname reaches `Ready=True`.
 
 #### Scenario: Host missing
 - **WHEN** `ingress.host` is empty
-- **THEN** the chart omits Ingress and Certificate and fails rendering if OIDC is configured
+- **THEN** the chart omits Ingress and its server Certificate and fails rendering if OIDC is configured
 
 ### Requirement: The health endpoint is not exposed
 The system SHALL declare the `health` container port (default 8081) and use it for the readiness probe (every 5 seconds) and liveness probe (every 20 seconds, three failures), and SHALL NOT include it in the Service or the Ingress, because `/healthz` carries no authentication.
@@ -172,6 +172,15 @@ Verification: `test_ca` checks the Secret mount. `TestBackendTrustCredentialsAnd
 #### Scenario: Internal CA
 - **WHEN** a host sets `caCertFile` and the volume is mounted
 - **THEN** cerebra trusts that CA in addition to the system store
+
+### Requirement: Optional client certificate issuance
+For each `clientCertificates` entry the chart SHALL request a cert-manager Certificate with digital signature and client auth usages, independent of Ingress. The list SHALL default to empty. Names and Secret targets SHALL be unique.
+
+Verification: `test_client_certificates` and `test_invalid_client_certificates`. Check `Ready=True` and backend trust after deployment.
+
+#### Scenario: A cluster and the Ingress use separate issuers
+- **WHEN** the operator configures both client and Ingress certificates
+- **THEN** each Certificate references its own issuer and writes to a separate Secret
 
 ### Requirement: Mutual TLS per cluster
 The chart and Cerebra SHALL accept `clientCertFile` and `clientKeyFile` together on HTTPS hosts only. The chart SHALL render only paths. Cerebra SHALL load a matching PEM pair at startup and present the certificate on request independently of server verification and Basic authentication.
