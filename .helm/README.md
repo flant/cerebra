@@ -50,7 +50,7 @@ From the directory containing `values.yaml`, run the following command.
 
 ```sh
 helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
-  --version 0.1.1 --namespace cerebra \
+  --version 0.1.2 --namespace cerebra \
   -f values.yaml --wait
 ```
 

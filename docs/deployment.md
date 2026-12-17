@@ -7,7 +7,7 @@ For a disposable local stack, follow the [quick start](quickstart.md). For an ex
 Pull the published multi-platform image from GitHub Container Registry (`linux/amd64` and `linux/arm64`). The image contains a static Linux binary and the bundled UI, runs as UID 65532, and expects the configuration file at `/etc/cerebra/config.yaml`. To build from source instead, see [development](development.md#build-the-binary).
 
 ```sh
-docker pull ghcr.io/flant/cerebra:0.1.1
+docker pull ghcr.io/flant/cerebra:0.1.2
 ```
 
 Copy the [multi-cluster example](examples/multi-cluster.yaml) outside the checkout. The command keeps any existing configuration.
@@ -44,7 +44,7 @@ Stop the [local demo](quickstart.md#stop-and-remove-the-demo) first if it owns t
 docker run -d --name cerebra --read-only --cap-drop ALL \
   --env-file "$CEREBRA_DIR/secrets.env" \
   --mount "type=bind,src=$CEREBRA_DIR/config.yaml,dst=/etc/cerebra/config.yaml,readonly" \
-  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 ghcr.io/flant/cerebra:0.1.1
+  -p 127.0.0.1:5173:5173 -p 127.0.0.1:8081:8081 ghcr.io/flant/cerebra:0.1.2
 curl --retry 10 --retry-delay 1 --retry-all-errors --max-time 3 \
   -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8081/healthz
 ```
@@ -70,14 +70,14 @@ kubectl -n cerebra create secret generic search-ca --from-file=ca.crt=./ca.crt
 
 ```sh
 VALUES="$HOME/.config/cerebra/values.yaml"
-helm template cerebra oci://ghcr.io/flant/charts/cerebra --version 0.1.1 -n cerebra -f "$VALUES" >/dev/null
+helm template cerebra oci://ghcr.io/flant/charts/cerebra --version 0.1.2 -n cerebra -f "$VALUES" >/dev/null
 ```
 
 6. After checking the target Kubernetes context and namespace, install or upgrade the release in the same shell.
 
 ```sh
 helm upgrade --install cerebra oci://ghcr.io/flant/charts/cerebra \
-  --version 0.1.1 -n cerebra -f "$VALUES" --wait
+  --version 0.1.2 -n cerebra -f "$VALUES" --wait
 kubectl -n cerebra rollout status deployment/cerebra
 ```
 
